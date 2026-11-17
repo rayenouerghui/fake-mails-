@@ -354,6 +354,7 @@
         <button type="button" class="tpl-btn" id="tplDebrief">🎓 Invitation to the Debrief</button>
         <button type="button" class="tpl-btn" id="tplDebriefV2">✨ Debrief Invitation V2 (Simple &amp; Clear)</button>
         <button type="button" class="tpl-btn" id="tplGoal">🎯 Goal Setting Before Realization</button>
+        <button type="button" class="tpl-btn" id="tplProgram">🌍 AIESEC Experience – Program Information &amp; Expectations</button>
       </div>
     </div>
 
@@ -451,6 +452,52 @@
       </div>
     </div>
 
+    <!-- Program information & expectations extra fields -->
+    <div id="programFields" class="conditional-block" style="display:none;">
+      <div class="field">
+        <label for="programJobDescription">Job Description</label>
+        <textarea id="programJobDescription" rows="4" style="width:100%;padding:9px 10px;font-size:13.5px;border:1px solid #dadce0;border-radius:6px;font-family:Arial,Helvetica,sans-serif;resize:vertical;" placeholder="Insert tasks, responsibilities, working hours, and duration">Support the team in project coordination, event support, and internal operations. Working hours: 9:00 AM - 5:00 PM, Monday to Friday.</textarea>
+      </div>
+      <div class="field">
+        <label for="programSalary">Salary</label>
+        <input type="text" id="programSalary" value="1500 DT / month" placeholder="e.g. 1500 DT / month">
+      </div>
+      <div class="field">
+        <label for="programAccommodation">Accommodation</label>
+        <input type="text" id="programAccommodation" value="Shared apartment near the office" placeholder="e.g. Shared apartment near the office">
+      </div>
+      <div class="field">
+        <label for="programBenefits">Benefits</label>
+        <textarea id="programBenefits" rows="4" style="width:100%;padding:9px 10px;font-size:13.5px;border:1px solid #dadce0;border-radius:6px;font-family:Arial,Helvetica,sans-serif;resize:vertical;" placeholder="Insert additional benefits, if applicable">Transport support and monthly team lunch allowance.</textarea>
+      </div>
+      <div class="field">
+        <label for="programContractFees">Contract fees (DT)</label>
+        <input type="text" id="programContractFees" value="4500 DT" placeholder="e.g. 4500 DT">
+      </div>
+      <div class="field">
+        <label for="programAeppLink">AEPP Link</label>
+        <input type="text" id="programAeppLink" value="https://example.com/aepp" placeholder="https://..."></div>
+      <div class="field">
+        <label for="programStandardsLink">18 Exchange Standards Link</label>
+        <input type="text" id="programStandardsLink" value="https://example.com/18-xs" placeholder="https://..."></div>
+      <div class="field">
+        <label for="programManagerName">Manager Full Name</label>
+        <input type="text" id="programManagerName" value="Sara Ben Ali" placeholder="e.g. Sara Ben Ali">
+      </div>
+      <div class="field">
+        <label for="programManagerPosition">Manager Position</label>
+        <input type="text" id="programManagerPosition" value="OGX Manager" placeholder="e.g. OGX Manager">
+      </div>
+      <div class="field">
+        <label for="programManagerEmail">Manager Email</label>
+        <input type="email" id="programManagerEmail" value="sara.benali@aiesec.net" placeholder="e.g. sara.benali@aiesec.net">
+      </div>
+      <div class="field">
+        <label for="programManagerPhone">Manager Phone Number</label>
+        <input type="text" id="programManagerPhone" value="+216 99 123 456" placeholder="e.g. +216 99 123 456">
+      </div>
+    </div>
+
     <!-- Reply block (shown after template is selected) -->
     <div id="replySection" class="conditional-block" style="display:none;">
       <div class="field" style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
@@ -527,7 +574,7 @@ const LOGO_SRC = "Blue-Logo (1).png";
 const SIGNATURE_LOGO_SRC = "Asset 2 (1).png";
 const GMAIL_URL = "https://mail.google.com/mail/u/4/?ik=fddebf9a8a&amp;view=pt&amp;search=all&amp;permthid=thread-f:1874495397071311277&amp;simpl=msg-f:1874495397071311277";
 
-let activeTemplate = null; // 'visa' | 'novisa' | 'debrief' | 'goal'
+let activeTemplate = null; // 'visa' | 'novisa' | 'debrief' | 'debriefv2' | 'goal' | 'program'
 
 const els = {
   tplVisa: document.getElementById('tplVisa'),
@@ -535,13 +582,26 @@ const els = {
   tplDebrief: document.getElementById('tplDebrief'),
   tplDebriefV2: document.getElementById('tplDebriefV2'),
   tplGoal: document.getElementById('tplGoal'),
+  tplProgram: document.getElementById('tplProgram'),
   commonFields: document.getElementById('commonFields'),
   visaFields: document.getElementById('visaFields'),
   noVisaFields: document.getElementById('noVisaFields'),
   debriefFields: document.getElementById('debriefFields'),
   debriefV2Fields: document.getElementById('debriefV2Fields'),
   goalFields: document.getElementById('goalFields'),
+  programFields: document.getElementById('programFields'),
   goalFormLink: document.getElementById('goalFormLink'),
+  programJobDescription: document.getElementById('programJobDescription'),
+  programSalary: document.getElementById('programSalary'),
+  programAccommodation: document.getElementById('programAccommodation'),
+  programBenefits: document.getElementById('programBenefits'),
+  programContractFees: document.getElementById('programContractFees'),
+  programAeppLink: document.getElementById('programAeppLink'),
+  programStandardsLink: document.getElementById('programStandardsLink'),
+  programManagerName: document.getElementById('programManagerName'),
+  programManagerPosition: document.getElementById('programManagerPosition'),
+  programManagerEmail: document.getElementById('programManagerEmail'),
+  programManagerPhone: document.getElementById('programManagerPhone'),
   replySection: document.getElementById('replySection'),
   includeReply: document.getElementById('includeReply'),
   replyFields: document.getElementById('replyFields'),
@@ -639,6 +699,84 @@ function replyBlockHtml(data){
       <div class="reply-quoted">[Quoted text hidden]</div>
     </div>
   </div>`;
+}
+
+function formatMultilineText(value){
+  return String(value || '').trim().replace(/\n/g, '<br>');
+}
+
+function optionalLink(label, url, extraClass='meet-link'){
+  const cleaned = String(url || '').trim();
+  if(!cleaned) return '';
+  const safeUrl = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+  return `<p><strong>${escapeHtml(label)}:</strong> <a class="${extraClass}" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cleaned)}</a></p>`;
+}
+
+function buildProgramPage(data){
+  const title = 'AIESEC Experience - Program Information & Expectations';
+  const epName = data.epName || 'Exchange Participant';
+  const jobDescription = formatMultilineText(data.programJobDescription) || 'Please review the job description provided in your offer and contact your OGX Manager for clarification.';
+  const salary = data.programSalary ? escapeHtml(data.programSalary) : 'To be confirmed';
+  const accommodation = data.programAccommodation ? escapeHtml(data.programAccommodation) : 'To be confirmed';
+  const benefits = formatMultilineText(data.programBenefits) || 'Benefits will be communicated by your AIESEC contact.';
+  const contractFees = data.programContractFees ? escapeHtml(data.programContractFees) : 'To be confirmed';
+  const managerName = data.programManagerName || 'Manager Name';
+  const managerPosition = data.programManagerPosition || 'Position';
+  const managerEmail = data.programManagerEmail || 'manager@example.com';
+  const managerPhone = data.programManagerPhone || '+00 00000000';
+
+  const body = `
+  <div class="body-text">
+    <p>Dear <strong class="name-blue">${escapeHtml(epName)}</strong>,</p>
+    <p>Congratulations on taking this step toward an international experience! We are excited to support you throughout your exchange journey.</p>
+    <p>This email provides the key details of your opportunity, arrival arrangements, and the standards and policies that will guide your experience.</p>
+
+    <p class="heading-blue">1. Your Opportunity Details</p>
+    <p>The following information is specific to your opportunity and based on the agreed Job Description (JD):</p>
+    <ul>
+      <li><strong>Job Description:</strong> ${jobDescription}</li>
+      <li><strong>Salary:</strong> ${salary}</li>
+      <li><strong>Accommodation:</strong> ${accommodation}</li>
+      <li><strong>Benefits:</strong> ${benefits}</li>
+    </ul>
+    <p>Please review these details carefully and contact your OGX Manager if anything is unclear.</p>
+
+    <p class="heading-blue">2. Program Costs</p>
+    <p>The contract fees for your exchange program are <strong>${contractFees}</strong>.</p>
+
+    <p class="heading-blue">3. AEPP (AIESEC Exchange Program Policies)</p>
+    <p>Please review the AEPP carefully to understand the main policies, conditions, and requirements of your exchange program.</p>
+    ${optionalLink('AEPP Link', data.programAeppLink) || '<p><strong>AEPP Link:</strong> To be shared by your AIESEC contact.</p>'}
+
+    <p class="heading-blue">4. Accommodation &amp; Arrival Arrangements</p>
+    <p>To ensure a smooth arrival, please keep the following in mind:</p>
+    <ul>
+      <li><strong>Accommodation Standards:</strong> At a minimum, accommodation should include a single bed, lighting, and access to water.</li>
+      <li><strong>Travel Details:</strong> Share your travel date and arrival information with your Host Entity at least <strong>one week before departure</strong>.</li>
+      <li><strong>Pickup &amp; Directions:</strong> Your Host Entity will inform you whether pickup will be arranged by the Host LC or provide the accommodation address and instructions on how to get there.</li>
+    </ul>
+
+    <p class="heading-blue">5. AIESEC Exchange Standards</p>
+    <p>The <strong>18 Exchange Standards</strong> are global guidelines defined by AIESEC International.</p>
+    <p>All AIESEC entities have committed to deliver these standards to ensure that every exchange experience meets the same level of quality, care, and professionalism, both from the hosting and sending sides.</p>
+    ${optionalLink('Please review the standards here', data.programStandardsLink) || '<p>Please review the standards shared by your AIESEC contact.</p>'}
+
+    <p class="heading-blue">6. Communication &amp; Support</p>
+    <p>An international experience can be both challenging and enriching, and unexpected situations may arise. If you encounter any issues related to your job, accommodation, safety, or overall experience, please contact your assigned <strong>OGX Manager</strong> as soon as possible.</p>
+    <p>We will coordinate with the relevant parties to help address your concerns and find appropriate solutions. Remember that you are not alone; AIESEC in Tunisia is here to support you throughout your exchange journey.</p>
+
+    <p class="heading-blue">7. Important Note</p>
+    <p>Please note that your assigned EP Manager may change after 6 months or 1 year due to team transitions within AIESEC. In such cases, another team member will take over your follow-up to ensure continuity and support throughout your exchange journey.</p>
+    <p>We also maintain a database of future Exchange Participants to ensure continuity, so other AIESEC members may contact you for updates and follow-up if there is a change in the team.</p>
+    <p>We wish you a meaningful, enriching, and impactful exchange experience!</p>
+    <p style="margin-bottom:2px;">Best regards,</p>
+    <p style="margin-bottom:2px;"><strong class="name-blue">${escapeHtml(managerName)}</strong></p>
+    <p style="margin-bottom:2px;">${escapeHtml(managerPosition)}</p>
+    <p style="margin-bottom:2px;">${escapeHtml(managerEmail)}</p>
+    <p>${escapeHtml(managerPhone)}</p>
+  </div>`;
+
+  return `<div class="page">${printHeaderHtml(title,data)}${metaBlockHtml(data.toEmail, data.sendDateFormatted, title, data)}${body}${replyBlockHtml(data)}${footerHtml(1,1)}</div>`;
 }
 
 function buildVisaRequiredPages(data){
@@ -791,13 +929,13 @@ function buildGoalPage(data){
   return `<div class="page">${printHeaderHtml(title, data)}${metaTop}${body}${replyBlockHtml(data)}${footerHtml(1,1)}</div>`;
 }
 
-function currentData(toEmailOverride){
+function currentData(toEmailOverride, epNameOverride){
   return {
     senderFullName: els.senderFullName.value.trim() || 'Rayen Ouerghui',
     senderName: els.senderName.value.trim() || 'AIESEC BARDO',
     senderEmail: els.senderEmail.value.trim() || 'rayenouerghui@aiesec.net',
     toEmail: (toEmailOverride !== undefined ? toEmailOverride : els.toEmail.value.trim()),
-    epName: els.epName.value.trim(),
+    epName: (epNameOverride !== undefined ? epNameOverride : els.epName.value.trim()) || 'Exchange Participant',
     epId: els.epId.value.trim(),
     epId2: els.epId2.value.trim(),
     sendDateFormatted: formatSendDate(els.sendDate.value),
@@ -810,6 +948,17 @@ function currentData(toEmailOverride){
     d2DateTime: els.d2DateTime.value.trim(),
     d2Link: els.d2Link.value.trim(),
     goalFormLink: els.goalFormLink.value.trim() || 'LINK',
+    programJobDescription: els.programJobDescription.value,
+    programSalary: els.programSalary.value.trim(),
+    programAccommodation: els.programAccommodation.value.trim(),
+    programBenefits: els.programBenefits.value,
+    programContractFees: els.programContractFees.value.trim(),
+    programAeppLink: els.programAeppLink.value.trim(),
+    programStandardsLink: els.programStandardsLink.value.trim(),
+    programManagerName: els.programManagerName.value.trim(),
+    programManagerPosition: els.programManagerPosition.value.trim(),
+    programManagerEmail: els.programManagerEmail.value.trim(),
+    programManagerPhone: els.programManagerPhone.value.trim(),
     includeReply: els.includeReply.checked,
     replyName: els.replyName.value.trim(),
     replyEmail: els.replyEmail.value.trim(),
@@ -820,13 +969,14 @@ function currentData(toEmailOverride){
 
 function setTemplate(tpl){
   activeTemplate = tpl;
-  [els.tplVisa, els.tplNoVisa, els.tplDebrief, els.tplDebriefV2, els.tplGoal].forEach(b => b.classList.remove('active'));
+  [els.tplVisa, els.tplNoVisa, els.tplDebrief, els.tplDebriefV2, els.tplGoal, els.tplProgram].forEach(b => b.classList.remove('active'));
   els.commonFields.style.display = 'block';
   els.visaFields.style.display = 'none';
   els.noVisaFields.style.display = 'none';
   els.debriefFields.style.display = 'none';
   els.debriefV2Fields.style.display = 'none';
   els.goalFields.style.display = 'none';
+  els.programFields.style.display = 'none';
   els.replySection.style.display = 'block';
 
   if(tpl === 'visa'){ els.tplVisa.classList.add('active'); els.visaFields.style.display = 'block'; }
@@ -834,6 +984,7 @@ function setTemplate(tpl){
   else if(tpl === 'debrief'){ els.tplDebrief.classList.add('active'); els.debriefFields.style.display = 'block'; }
   else if(tpl === 'debriefv2'){ els.tplDebriefV2.classList.add('active'); els.debriefV2Fields.style.display = 'block'; }
   else if(tpl === 'goal'){ els.tplGoal.classList.add('active'); els.goalFields.style.display = 'block'; }
+  else if(tpl === 'program'){ els.tplProgram.classList.add('active'); els.programFields.style.display = 'block'; }
   els.bulkSection.style.display = 'block';
   updateBulkCount();
   render();
@@ -853,6 +1004,7 @@ function render(){
   else if(activeTemplate === 'debrief') els.previewRoot.innerHTML = buildDebriefPage(data);
   else if(activeTemplate === 'debriefv2') els.previewRoot.innerHTML = buildDebriefV2Page(data);
   else if(activeTemplate === 'goal') els.previewRoot.innerHTML = buildGoalPage(data);
+  else if(activeTemplate === 'program') els.previewRoot.innerHTML = buildProgramPage(data);
   const bulkMode = els.bulkEnabled.checked;
   const entries = bulkMode ? parseBulkEntries() : [];
   els.downloadBtn.disabled = false;
@@ -873,6 +1025,7 @@ els.tplNoVisa.addEventListener('click', () => setTemplate('novisa'));
 els.tplDebrief.addEventListener('click', () => setTemplate('debrief'));
 els.tplDebriefV2.addEventListener('click', () => setTemplate('debriefv2'));
 els.tplGoal.addEventListener('click', () => setTemplate('goal'));
+els.tplProgram.addEventListener('click', () => setTemplate('program'));
 
 els.includeReply.addEventListener('change', () => {
   els.replyFields.style.display = els.includeReply.checked ? 'block' : 'none';
@@ -893,6 +1046,9 @@ els.bulkEmails.addEventListener('input', () => {
 [els.toEmail, els.epName, els.epId, els.epId2, els.sendDate,
  els.lcName, els.hostCountry, els.debriefDate, els.debriefTime, els.debriefLink,
  els.senderName, els.senderEmail, els.senderFullName, els.goalFormLink,
+ els.programJobDescription, els.programSalary, els.programAccommodation, els.programBenefits,
+ els.programContractFees, els.programAeppLink, els.programStandardsLink,
+ els.programManagerName, els.programManagerPosition, els.programManagerEmail, els.programManagerPhone,
  els.replyName, els.replyEmail, els.replyDate, els.replyText,
  els.d2Subject, els.d2DateTime, els.d2Link
 ].forEach(el => el.addEventListener('input', render));
@@ -937,6 +1093,7 @@ function buildTemplatePagesForData(tpl, data){
   if(tpl === 'debrief') return buildDebriefPage(data);
   if(tpl === 'debriefv2') return buildDebriefV2Page(data);
   if(tpl === 'goal') return buildGoalPage(data);
+  if(tpl === 'program') return buildProgramPage(data);
   return '';
 }
 
@@ -967,12 +1124,13 @@ els.downloadBtn.addEventListener('click', async () => {
       case 'debrief': return 'Debrief_Invitation';
       case 'debriefv2': return 'Debrief_Invitation';
       case 'goal': return 'Goal_Setting';
+      case 'program': return 'Program_Information_Expectations';
       default: return 'Email';
     }
   }
 
-  async function renderPagesToPdfBlob(recipientEmail){
-    const data = currentData(recipientEmail);
+  async function renderPagesToPdfBlob(recipientEmail, recipientName){
+    const data = currentData(recipientEmail, recipientName);
     wrap.innerHTML = buildTemplatePagesForData(activeTemplate, data);
     const pages = wrap.querySelectorAll('.page');
     const { jsPDF } = window.jspdf;
@@ -997,7 +1155,7 @@ els.downloadBtn.addEventListener('click', async () => {
       for(let r = 0; r < total; r++){
         const { name, email } = entries[r];
         els.statusMsg.textContent = `Generating (${r + 1}/${total}) — ${name} <${email}>`;
-        const blob = await renderPagesToPdfBlob(email);
+        const blob = await renderPagesToPdfBlob(email, name);
         const fileName = `${sanitizeFileName(name)}_${templateLabel()}.pdf`;
         folder.file(fileName, blob);
       }
