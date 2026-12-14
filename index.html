@@ -1603,19 +1603,20 @@ els.downloadBtn.addEventListener('click', async () => {
   async function renderPagesToPdfBlob(recipientEmail, recipientName){
     const data = currentData(recipientEmail, recipientName);
     wrap.innerHTML = buildTemplatePagesForData(activeTemplate, data);
-    
-    const element = wrap.querySelector('.page-wrap');
-    
-    const opt = {
-      margin: 0,
-      filename: 'email.pdf',
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, logging: false },
-      jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
-    };
-    
-    const pdfBlob = await html2pdf().set(opt).from(element).toBlob().get('blob');
-    return pdfBlob;
+    const pages = wrap.querySelectorAll('.page');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'in', format: 'letter', orientation: 'portrait' });
+    for(let i = 0; i < pages.length; i++){
+      const canvas = await html2canvas(pages[i], {
+        scale: 4, useCORS: true, backgroundColor: '#ffffff',
+        width: pages[i].offsetWidth, height: pages[i].offsetHeight,
+        allowTaint: true
+      });
+      const imgData = canvas.toDataURL('image/png', 1.0);
+      if(i > 0) pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, 0, 8.5, 11);
+    }
+    return pdf.output('blob');
   }
 
   try {
