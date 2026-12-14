@@ -1210,7 +1210,6 @@ async function fetchEPData(epId){
         an_signed_at
         date_approved
         date_matched
-        status_updated_at
         opportunity {
           id
           title
@@ -1280,11 +1279,11 @@ async function fetchEPData(epId){
 
   // Step 6: Format acceptance date/time and approval date
   const acceptanceDate = application.an_signed_at || application.date_matched;
-  // Real approval date; status_updated_at is only a last resort
-  const approvalDate = application.date_approved || acceptanceDate || application.status_updated_at;
+  // date_approved is used only by the APD template
+  const approvalDate = application.date_approved;
   console.log('Dates -> an_signed_at:', application.an_signed_at,
-              'date_approved:', application.date_approved,
-              'status_updated_at:', application.status_updated_at);
+              'date_matched:', application.date_matched,
+              'date_approved:', application.date_approved);
   const randomTime = generateRandomTime();
   const emailDateTime = formatDateTimeForInput(acceptanceDate, randomTime);
   const approvalDateTime = formatDateTimeForInput(approvalDate, randomTime);
@@ -1554,7 +1553,7 @@ function buildAPDPage(data){
   <div class="body-text">
     <p>Dear <strong class="name-blue">${escapeHtml(data.epName)}</strong>,</p>
     <p>I hope this email finds you well.</p>
-    <p>Congratulations on reaching the <strong>APD (Approved) stage</strong>! 🎉 You are now officially one step closer to starting your AIESEC experience abroad.</p>
+    <p>Congratulations on reaching the <strong>APD (Approved stage)</strong>! 🎉 You are now officially one step closer to starting your AIESEC experience abroad.</p>
     <p>Here are the details of your opportunity:</p>
     <p>
       - <strong>Start Date:</strong> ${escapeHtml(data.apdStartDate || 'TBD')}<br>
