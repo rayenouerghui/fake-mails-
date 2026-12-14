@@ -156,11 +156,11 @@
     align-items: center;
   }
   .page {
-    width: 8.5in;
-    min-height: 11in;
+    width: 794px;
+    min-height: 1123px;
     background: #ffffff;
     position: relative;
-    padding: 0.45in 0.55in 0.55in 0.55in;
+    padding: 43px 52px 52px 52px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.25);
     margin-bottom: 24px;
     flex-shrink: 0;
@@ -1603,20 +1603,30 @@ els.downloadBtn.addEventListener('click', async () => {
   async function renderPagesToPdfBlob(recipientEmail, recipientName){
     const data = currentData(recipientEmail, recipientName);
     wrap.innerHTML = buildTemplatePagesForData(activeTemplate, data);
-    const pages = wrap.querySelectorAll('.page');
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ unit: 'in', format: 'letter', orientation: 'portrait' });
-    for(let i = 0; i < pages.length; i++){
-      const canvas = await html2canvas(pages[i], {
-        scale: 4, useCORS: true, backgroundColor: '#ffffff',
-        width: pages[i].offsetWidth, height: pages[i].offsetHeight,
+    
+    const element = wrap.querySelector('.page-wrap');
+    
+    const opt = {
+      margin: 0,
+      pagebreak: { mode: 'avoid-all', before: '.page' },
+      image: { type: 'jpeg', quality: 1.0 },
+      html2canvas: { 
+        scale: 4, 
+        useCORS: true, 
+        logging: false,
+        letterRendering: true,
         allowTaint: true
+      },
+      jsPDF: { unit: 'pt', format: 'letter', orientation: 'portrait' }
+    };
+    
+    return new Promise((resolve, reject) => {
+      html2pdf().set(opt).from(element).toBlob().then(blob => {
+        resolve(blob);
+      }).catch(err => {
+        reject(err);
       });
-      const imgData = canvas.toDataURL('image/png', 1.0);
-      if(i > 0) pdf.addPage();
-      pdf.addImage(imgData, 'PNG', 0, 0, 8.5, 11);
-    }
-    return pdf.output('blob');
+    });
   }
 
   try {
