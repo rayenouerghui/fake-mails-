@@ -1827,12 +1827,12 @@ async function autoFetchEPData(){
 
     // Populate APD-specific fields if APD template is active
     if(activeTemplate === 'apd'){
-      // Set opportunity dates
+      // Set opportunity dates (EXPA returns full timestamp, date input needs YYYY-MM-DD)
       if(data.startDate){
-        els.apdStartDate.value = data.startDate;
+        els.apdStartDate.value = data.startDate.slice(0,10);
       }
       if(data.endDate){
-        els.apdEndDate.value = data.endDate;
+        els.apdEndDate.value = data.endDate.slice(0,10);
       }
       // Calculate duration
       if(data.startDate && data.endDate){
@@ -1923,7 +1923,7 @@ els.downloadBtn.addEventListener('click', async () => {
   if(bulkMode && entries.length === 0) return;
 
   const wrap = document.createElement('div');
-  wrap.className = 'page-wrap';
+  wrap.className = 'page-wrap exporting';
   wrap.style.position = 'absolute';
   wrap.style.left = '0';
   wrap.style.top = '0';
