@@ -1949,21 +1949,12 @@ els.downloadBtn.addEventListener('click', async () => {
       margin: 0,
       pagebreak: { mode: ['css'] },
       image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, logging: true, scrollY: 0 },
+      html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0 },
       jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] }
     };
-    
-    try {
-      return new Promise((resolve, reject) => {
-        html2pdf().set(opt).from(wrap).toPdf().get('pdf', (pdf) => {
-          const blob = pdf.output('blob');
-          resolve(blob);
-        }).catch(reject);
-      });
-    } catch(err) {
-      console.error('html2pdf error:', err);
-      throw err;
-    }
+
+    // html2pdf 0.10.1: use outputPdf('blob'), not toBlob()
+    return await html2pdf().set(opt).from(wrap).outputPdf('blob');
   }
 
   try {
