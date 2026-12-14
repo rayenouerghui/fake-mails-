@@ -157,13 +157,14 @@
   }
   .page {
     width: 794px;
-    min-height: 1123px;
+    height: 1123px;
     background: #ffffff;
     position: relative;
     padding: 43px 52px 52px 52px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.25);
     margin-bottom: 24px;
     flex-shrink: 0;
+    overflow: hidden;
   }
   .page-wrap.exporting .page {
     box-shadow: none;
@@ -1603,30 +1604,29 @@ els.downloadBtn.addEventListener('click', async () => {
   async function renderPagesToPdfBlob(recipientEmail, recipientName){
     const data = currentData(recipientEmail, recipientName);
     wrap.innerHTML = buildTemplatePagesForData(activeTemplate, data);
-    const pages = wrap.querySelectorAll('.page');
-    const { jsPDF } = window.jspdf;
     
-    // Calculate total height needed
-    let totalHeight = 0;
-    pages.forEach(page => {
-      totalHeight += page.offsetHeight;
-    });
+    const element = wrap.querySelector('.page-wrap');
     
-    const pdf = new jsPDF({ unit: 'px', format: [794, totalHeight], orientation: 'portrait' });
-    let yOffset = 0;
+    const opt = {
+      margin: 0,
+      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { 
+        scale: 2, 
+        useCORS: true, 
+        logging: false,
+        letterRendering: true
+      },
+      jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait' }
+    };
     
-    for(let i = 0; i < pages.length; i++){
-      const pageHeight = pages[i].offsetHeight;
-      const canvas = await html2canvas(pages[i], {
-        scale: 2, useCORS: true, backgroundColor: '#ffffff',
-        width: 794, height: pageHeight,
-        allowTaint: true
+    return new Promise((resolve, reject) => {
+      html2pdf().set(opt).from(element).toBlob().then(blob => {
+        resolve(blob);
+      }).catch(err => {
+        reject(err);
       });
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
-      pdf.addImage(imgData, 'JPEG', 0, yOffset, 794, pageHeight);
-      yOffset += pageHeight;
-    }
-    return pdf.output('blob');
+    });
   }
 
   try {
