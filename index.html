@@ -1925,8 +1925,9 @@ els.downloadBtn.addEventListener('click', async () => {
   const wrap = document.createElement('div');
   wrap.className = 'page-wrap';
   wrap.style.position = 'absolute';
-  wrap.style.left = '-9999px';
+  wrap.style.left = '0';
   wrap.style.top = '0';
+  wrap.style.zIndex = '9999';
   document.body.appendChild(wrap);
   els.downloadBtn.disabled = true;
 
