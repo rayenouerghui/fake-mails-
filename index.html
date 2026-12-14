@@ -1603,30 +1603,20 @@ els.downloadBtn.addEventListener('click', async () => {
   async function renderPagesToPdfBlob(recipientEmail, recipientName){
     const data = currentData(recipientEmail, recipientName);
     wrap.innerHTML = buildTemplatePagesForData(activeTemplate, data);
-    
-    const element = wrap.querySelector('.page-wrap');
-    
-    const opt = {
-      margin: 0,
-      pagebreak: { mode: 'avoid-all', before: '.page' },
-      image: { type: 'jpeg', quality: 1.0 },
-      html2canvas: { 
-        scale: 4, 
-        useCORS: true, 
-        logging: false,
-        letterRendering: true,
+    const pages = wrap.querySelectorAll('.page');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'px', format: [794, 1123], orientation: 'portrait' });
+    for(let i = 0; i < pages.length; i++){
+      const canvas = await html2canvas(pages[i], {
+        scale: 2, useCORS: true, backgroundColor: '#ffffff',
+        width: 794, height: 1123,
         allowTaint: true
-      },
-      jsPDF: { unit: 'pt', format: 'letter', orientation: 'portrait' }
-    };
-    
-    return new Promise((resolve, reject) => {
-      html2pdf().set(opt).from(element).toBlob().then(blob => {
-        resolve(blob);
-      }).catch(err => {
-        reject(err);
       });
-    });
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      if(i > 0) pdf.addPage([794, 1123], 'portrait');
+      pdf.addImage(imgData, 'JPEG', 0, 0, 794, 1123);
+    }
+    return pdf.output('blob');
   }
 
   try {
