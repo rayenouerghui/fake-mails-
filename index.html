@@ -355,6 +355,15 @@
     <h1>AIESEC Email Generator</h1>
     <p class="subtitle">Choose a template, fill in the details, preview live, then download as PDF.</p>
 
+    <!-- User Toggle -->
+    <div class="field">
+      <label>Select User</label>
+      <div class="visa-toggle">
+        <button type="button" class="visa-btn active-yes" id="userOGT">OGT</button>
+        <button type="button" class="visa-btn" id="userOGV">OGV</button>
+      </div>
+    </div>
+
     <!-- Template selector -->
     <div class="field">
       <label>Template</label>
@@ -690,6 +699,22 @@ const SIGNATURE_LOGO_SRC = "Asset 2 (1).png";
 const GMAIL_URL = "https://mail.google.com/mail/u/4/?ik=fddebf9a8a&amp;view=pt&amp;search=all&amp;permthid=thread-f:1874495397071311277&amp;simpl=msg-f:1874495397071311277";
 
 let activeTemplate = null; // 'visa' | 'novisa' | 'debrief' | 'debriefv2' | 'goal' | 'program'
+let activeUser = 'ogt'; // 'ogt' | 'ogv'
+
+const USER_CONFIG = {
+  ogt: {
+    fullName: 'Rayen Ouerghui',
+    name: 'AIESEC BARDO',
+    email: 'rayenouerghui@aiesec.net',
+    phone: '+216 99 123 456'
+  },
+  ogv: {
+    fullName: 'Emna ben fathel',
+    name: 'AIESEC',
+    email: 'Emnabf28@gmail.com',
+    phone: '+216 28 655 850'
+  }
+};
 
 const els = {
   epIdFetch: document.getElementById('epIdFetch'),
@@ -703,6 +728,8 @@ const els = {
   tplAPD: document.getElementById('tplAPD'),
   tplOPS: document.getElementById('tplOPS'),
   tplOPSAttendance: document.getElementById('tplOPSAttendance'),
+  userOGT: document.getElementById('userOGT'),
+  userOGV: document.getElementById('userOGV'),
   commonFields: document.getElementById('commonFields'),
   visaFields: document.getElementById('visaFields'),
   noVisaFields: document.getElementById('noVisaFields'),
@@ -1350,7 +1377,7 @@ async function fetchEPData(epId){
     managerName: managerName,
     managerEmail: managerEmail,
     managerPosition: 'Manager',
-    managerPhone: '+216 99 123 456',
+    managerPhone: USER_CONFIG[activeUser].phone,
     opportunityId: opportunity.id,
     opportunityTitle: opportunity.title,
     opportunityDescription: opportunity.description,
@@ -1467,9 +1494,9 @@ function buildVisaRequiredPages(data){
     <p>Thank you for your attention, and we wish you the best of luck with your visa application!</p>
     <p style="margin-bottom:2px;">Best regards,</p>
     <p style="margin-bottom:2px;"><strong class="name-blue">${escapeHtml(data.senderFullName)}</strong></p>
-    <p style="margin-bottom:2px;">TL OGT | AIESEC BARDO</p>
-    <p style="margin-bottom:2px;">rayenouerghui@aiesec.net</p>
-    <p>52129657</p>
+    <p style="margin-bottom:2px;">TL OGT | ${escapeHtml(data.senderName)}</p>
+    <p style="margin-bottom:2px;">${escapeHtml(data.senderEmail)}</p>
+    <p>${escapeHtml(data.senderPhone)}</p>
   </div>`;
   const title = 'Visa Application Steps';
   const page1 = `<div class="page">${printHeaderHtml(title,data)}${metaBlockHtml(data.toEmail, data.sendDateFormatted, title, data)}${page1Body}${footerHtml(1,2)}</div>`;
@@ -1490,9 +1517,9 @@ function buildNoVisaPage(data){
     <p>Wishing you safe travels and a wonderful experience ahead!</p>
     <p style="margin-bottom:2px;">Best regards,</p>
     <p style="margin-bottom:2px;"><strong class="name-blue">${escapeHtml(data.senderFullName)}</strong></p>
-    <p style="margin-bottom:2px;">TL OGT | AIESEC BARDO</p>
-    <p style="margin-bottom:2px;">rayenouerghui@aiesec.net</p>
-    <p>52129657</p>
+    <p style="margin-bottom:2px;">TL OGT | ${escapeHtml(data.senderName)}</p>
+    <p style="margin-bottom:2px;">${escapeHtml(data.senderEmail)}</p>
+    <p>${escapeHtml(data.senderPhone)}</p>
   </div>`;
   return `<div class="page">${printHeaderHtml(title,data)}${metaBlockHtml(data.toEmail, data.sendDateFormatted, title, data)}${body}${replyBlockHtml(data)}${footerHtml(1,1)}</div>`;
 }
@@ -1520,9 +1547,9 @@ function buildDebriefPage(data){
     <p>We are looking forward to hearing about your experience.</p>
     <p style="margin-bottom:2px;">Sincerely,</p>
     <p style="margin-bottom:2px;"><strong class="name-blue">${escapeHtml(data.senderFullName)}</strong></p>
-    <p style="margin-bottom:2px;">TL | AIESEC BARDO</p>
-    <p style="margin-bottom:2px;">rayen.ouerghui@aiesec.net</p>
-    <p>+216 52129657</p>
+    <p style="margin-bottom:2px;">TL | ${escapeHtml(data.senderName)}</p>
+    <p style="margin-bottom:2px;">${escapeHtml(data.senderEmail)}</p>
+    <p>${escapeHtml(data.senderPhone)}</p>
   </div>`;
   return `<div class="page">${printHeaderHtml(title,data)}${metaBlockHtml(data.toEmail, data.sendDateFormatted, title, data)}${body}${replyBlockHtml(data)}${footerHtml(1,1)}</div>`;
 }
@@ -1597,7 +1624,7 @@ function buildAPDPage(data){
   const managerName = data.apdManagerName || data.senderFullName;
   const managerPosition = data.apdManagerPosition || 'Manager';
   const managerEmail = data.apdManagerEmail || data.senderEmail;
-  const managerPhone = data.apdManagerPhone || '+216 99 123 456';
+  const managerPhone = data.apdManagerPhone || data.senderPhone;
 
   const page1Body = `
   <div class="body-text">
@@ -1648,7 +1675,7 @@ function buildOPSPage(data){
   const senderName = data.senderFullName || 'Your Name';
   const senderPosition = 'Your Position';
   const senderEmail = data.senderEmail || 'your.email@aiesec.net';
-  const senderPhone = '+216 99 123 456';
+  const senderPhone = data.senderPhone || '+216 99 123 456';
   const body = `
   <div class="body-text">
     <p>Dear exchange participant <strong class="name-blue">${escapeHtml(data.epName)}</strong>,</p>
@@ -1681,7 +1708,7 @@ function buildOPSAttendancePage(data){
   const senderName = data.senderFullName || 'Your Name';
   const senderPosition = data.senderName || 'AIESEC in (City)';
   const senderEmail = data.senderEmail || 'your.email@aiesec.net';
-  const senderPhone = '+216 99 123 456';
+  const senderPhone = data.senderPhone || '+216 99 123 456';
   
   // Handle uploaded image
   let imageHtml = '';
@@ -1711,10 +1738,12 @@ function buildOPSAttendancePage(data){
 }
 
 function currentData(toEmailOverride, epNameOverride){
+  const config = USER_CONFIG[activeUser];
   return {
-    senderFullName: els.senderFullName.value.trim() || 'Rayen Ouerghui',
-    senderName: els.senderName.value.trim() || 'AIESEC BARDO',
-    senderEmail: els.senderEmail.value.trim() || 'rayenouerghui@aiesec.net',
+    senderFullName: els.senderFullName.value.trim() || config.fullName,
+    senderName: els.senderName.value.trim() || config.name,
+    senderEmail: els.senderEmail.value.trim() || config.email,
+    senderPhone: config.phone,
     toEmail: (toEmailOverride !== undefined ? toEmailOverride : els.toEmail.value.trim()),
     epName: (epNameOverride !== undefined ? epNameOverride : els.epName.value.trim()) || 'Exchange Participant',
     epId: els.epId.value.trim(),
@@ -1851,6 +1880,35 @@ els.tplProgram.addEventListener('click', () => setTemplate('program'));
 els.tplAPD.addEventListener('click', () => setTemplate('apd'));
 els.tplOPS.addEventListener('click', () => setTemplate('ops'));
 els.tplOPSAttendance.addEventListener('click', () => setTemplate('opsattendance'));
+
+// User toggle functionality
+function setUser(user){
+  activeUser = user;
+  const config = USER_CONFIG[user];
+  
+  // Update button states
+  if(user === 'ogt'){
+    els.userOGT.classList.add('active-yes');
+    els.userOGT.classList.remove('active-no');
+    els.userOGV.classList.remove('active-yes');
+    els.userOGV.classList.add('active-no');
+  } else {
+    els.userOGV.classList.add('active-yes');
+    els.userOGV.classList.remove('active-no');
+    els.userOGT.classList.remove('active-yes');
+    els.userOGT.classList.add('active-no');
+  }
+  
+  // Update form fields
+  els.senderFullName.value = config.fullName;
+  els.senderName.value = config.name;
+  els.senderEmail.value = config.email;
+  
+  render();
+}
+
+els.userOGT.addEventListener('click', () => setUser('ogt'));
+els.userOGV.addEventListener('click', () => setUser('ogv'));
 
 els.includeReply.addEventListener('change', () => {
   els.replyFields.style.display = els.includeReply.checked ? 'block' : 'none';
@@ -2008,7 +2066,7 @@ async function autoFetchEPData(){
       els.apdManagerName.value = data.managerName || els.senderFullName.value;
       els.apdManagerPosition.value = data.managerPosition || 'Manager';
       els.apdManagerEmail.value = data.managerEmail || els.senderEmail.value;
-      els.apdManagerPhone.value = data.managerPhone || '+216 99 123 456';
+      els.apdManagerPhone.value = data.managerPhone || els.senderPhone || USER_CONFIG[activeUser].phone;
       // Use approval date as email date if available
       if(data.approvalDate){
         els.sendDate.value = data.approvalDate;
