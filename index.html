@@ -727,6 +727,125 @@ function autoUpdateReplyDates(){
   }
 }
 
+const LCVP_DATA = {
+  'India': {
+    'Chandigarh': [{name: 'Anshika Singla', email: 'anshika@aiesecmember.in'}, {name: 'Garima Khatkar', email: 'garima.khatkar@aiesecmember.in'}],
+    'Pune': [{name: 'Paras Bhagwatkar', email: 'paras.bhagwatkar@aiesecmember.in'}],
+    'Delhi IT': [{name: 'Aadhya Gupta', email: ''}, {name: 'Dhananjay Gupta', email: 'dhananjay.gupta@aiesecmember.in'}],
+    'Ludhiana': [{name: 'Prabhsimran Singh', email: 'prabhsimran.singh@aiesecmember.in'}],
+    'Hyderabad': [{name: 'Vallabh Rahul', email: 'vallabh.rahul@aiesecmember.in'}, {name: 'Subiya Ambreen', email: 'subiya.ambreen@aiesecmember.in'}]
+  },
+  'Egypt': {
+    'Mansoura': [{name: 'Tasnim Abdelhady', email: 'tasnimabdelhady@aiesec.net'}, {name: 'Bassant omar', email: 'Bassantomar@aiesec.net'}],
+    'Tanta': [{name: 'Roaa Mansour', email: 'roaamansour2004@aiesec.net'}],
+    'Zagazig': [{name: 'Rana Bauomy', email: ''}],
+    'Ainshams': [{name: 'Malak Zedan', email: 'malakzedan@aiesec.net'}, {name: 'Shahenaz Ramy', email: 'shahenazramyy10@aiesec.net'}],
+    'Cairo university': [{name: 'Sarah Amro', email: 'Sarahamroahmed@aiesec.net'}],
+    'Menofia': [{name: 'Mohamed lotfy', email: 'mohamedlotfy@aiesec.net'}],
+    'Helwan': [{name: 'Ali Hesham', email: 'alihesham@aiesec.net'}],
+    '6th october': [{name: 'Habiba Mongy', email: 'habiba.mongy@aiesec.net'}],
+    'Alexandria': [{name: 'Omar Eldeeb', email: ''}],
+    'MIU': [{name: 'Rawan Abdelmajeed', email: 'rawan.abdelmajeed@aiesec.net'}]
+  },
+  'Turkey': {
+    'Adana': [{name: 'Ece Pamuk', email: 'ecepamuk@aiesec.org.tr'}],
+    'Ankara': [{name: 'Ayşe Çavuşoğlu', email: 'ayse.cavusoglu2512@aiesec.org.tr'}],
+    'Antalya': [{name: 'Hilal Asya Aydın', email: 'hilalasyaaydin@aiesec.org.tr'}],
+    'Bursa': [{name: 'Zeynep Şişli', email: 'zeynepsisli16@aiesec.org.tr'}],
+    'Denizli': [{name: 'Feyza Ergider', email: 'feyzaergider@aiesec.org.tr'}],
+    'Eskişehir': [{name: 'Yağmur Tuncel', email: 'yagmur.tuncel@aiesec.org.tr'}],
+    'Gaziantep': [{name: 'Sudenur Özer', email: 'sudeozer06@aiesec.org.tr'}],
+    'İstanbul': [{name: 'Emine Güneş', email: 'eminegunes@aiesec.org.tr'}],
+    'İstanbul Asia': [{name: 'Ayceren Kıyak', email: 'aycerenkiyak@aiesec.org.tr'}],
+    'İstanbul West': [{name: 'Adasu TÜREL', email: 'adasuturel@aiesec.org.tr'}],
+    'İzmir': [{name: 'Elifnur Aydın', email: 'elifnur.aydin@aiesec.org.tr'}],
+    'Kocaeli': [{name: 'Harun Avcu', email: 'harunavcu@aiesec.org.tr'}],
+    'Konya': [{name: 'Yusuf Türkoğlu', email: 'yusufturkoglu@aiesec.org.tr'}],
+    'Kütahya': [{name: 'Nilay Bozkurt', email: 'nilaybozkurt@aiesec.org.tr'}],
+    'Sakarya': [{name: 'Eren Turan', email: 'erenturan@aiesec.org.tr'}],
+    'Trabzon': [{name: 'Mehmet Akif VURGUN', email: 'mehmetakifvurgun@aiesec.org.tr'}]
+  },
+  'Greece': {
+    'ATHENS': [{name: 'Dimitra Mokali', email: 'dimitra.mokali@aiesec.gr'}],
+    'UNIPI': [{name: 'Eirini Kyritsopoulou', email: 'eirini.kiritsopoulou@aiesec.gr'}],
+    'UOM': [{name: 'Sgouridis Fotis', email: 'fotis.sgouridis@aiesec.gr'}]
+  },
+  'Serbia': {
+    'Belgrade EF': [{name: 'Marija Kresoja', email: 'marijakresoja@aiesec.org.rs'}],
+    'Belgrade FON': [{name: 'Mihailo Janjušević', email: 'mihailo.janjusevic@aiesec.org.rs'}],
+    'Subotica': [{name: 'Nina Milić', email: 'nina.milic@aiesec.org.rs'}],
+    'Singidunum': [{name: 'Aleksa Radišić', email: 'aleksa.radisic@aiesec.org.rs'}],
+    'Metropolitain': [{name: 'Katarina Brkić', email: 'katarina.brkic@aiesec.org.rs'}]
+  },
+  'Vietnam': {
+    'Hanoi': [{name: 'Phạm Minh Châu', email: 'minhchau.pham@aiesec.net'}],
+    'FHCMC': [{name: 'Nguyễn Bảo Nhi', email: 'baonhi.nguyen@aiesec.net'}],
+    'FHN': [{name: 'Nguyễn Thuỳ Dương', email: 'thuyduong.nguyen@aiesec.net'}, {name: 'Lê Châu Anh', email: 'chauanh.le@aiesec.net'}]
+  },
+  'Sri Lanka': {
+    'Ruhuna': [{name: 'Shenal Kaushalya Fernando', email: 'shenalkaushalya@aiesec.net'}, {name: 'Thidas Dharmakeerthi', email: 'thidasdharmakeerthi@aiesec.net'}],
+    'USJ': [{name: 'Tharuka Gunarathne', email: 'tharukagunaprathne@aiesec.net'}],
+    'Kandy': [{name: 'Binni Medonsa', email: 'binnimedonsa@aiesec.net'}],
+    'CC': [{name: 'Puravi Kulathunga', email: 'puravi.kulathunga@aiesec.net'}, {name: 'Jude Hewagamage', email: 'judehewagamage@aiesec.net'}]
+  },
+  'Portugal': {
+    'Porto FEP': [{name: 'Rodrigo Pinheiro', email: 'rodrigopinheiro@aiesec-pt.org'}]
+  },
+  'Jordan': {
+    'Amman': [{name: 'Fayez Arfeh', email: 'arafehfayez@aiesec.org.jo'}]
+  },
+  'Japan': {
+    'HI': [{name: 'Taiki Ishibashi', email: 'taiki.ishibashi@aiesec.jp'}]
+  }
+};
+
+function autoFillProgramReplies(){
+  const epName = els.epName.value.trim();
+  const hostCountry = els.hostCountry.value.trim();
+  const lcName = els.lcName.value.trim();
+  const senderEmail = els.senderEmail.value.trim();
+  
+  // Generate inbound email for EP
+  const epInboundEmail = `p_${generateRandomHash()}@inbound.aiesec.org`;
+  
+  // First reply: EP confirms
+  els.includeReply.checked = true;
+  els.replyFields.style.display = 'block';
+  els.replyName.value = epName;
+  els.replyEmail.value = epInboundEmail;
+  els.replyText.value = 'I confirm. Thank you for the update!';
+  
+  // Second reply: LCVP confirms if country is in our data
+  els.includeReply2.checked = true;
+  els.replyFields2.style.display = 'block';
+  
+  if(LCVP_DATA[hostCountry] && LCVP_DATA[hostCountry][lcName]){
+    const lcvp = LCVP_DATA[hostCountry][lcName][0]; // Get first LCVP
+    els.reply2Name.value = lcvp.name;
+    els.reply2Email.value = lcvp.email || '';
+    els.reply2Text.value = 'Yes , we confirme.';
+  } else {
+    // Leave empty if not in our data
+    els.reply2Name.value = '';
+    els.reply2Email.value = '';
+    els.reply2Text.value = '';
+    els.includeReply2.checked = false;
+    els.replyFields2.style.display = 'none';
+  }
+  
+  // Auto-update dates
+  autoUpdateReplyDates();
+}
+
+function generateRandomHash(){
+  const chars = '0123456789abcdef';
+  let hash = '';
+  for(let i = 0; i < 32; i++){
+    hash += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return hash;
+}
+
 function parseToEmails(value){
   if(!value) return [];
   return value.split('\n').map(e => e.trim()).filter(e => e !== '');
@@ -1427,7 +1546,11 @@ function setTemplate(tpl){
   else if(tpl === 'debrief'){ els.tplDebrief.classList.add('active'); els.debriefFields.style.display = 'block'; }
   else if(tpl === 'debriefv2'){ els.tplDebriefV2.classList.add('active'); els.debriefV2Fields.style.display = 'block'; }
   else if(tpl === 'goal'){ els.tplGoal.classList.add('active'); els.goalFields.style.display = 'block'; }
-  else if(tpl === 'program'){ els.tplProgram.classList.add('active'); els.programFields.style.display = 'block'; }
+  else if(tpl === 'program'){ 
+    els.tplProgram.classList.add('active'); 
+    els.programFields.style.display = 'block'; 
+    autoFillProgramReplies();
+  }
   els.bulkSection.style.display = 'block';
   updateBulkCount();
   render();
@@ -1683,22 +1806,23 @@ els.downloadBtn.addEventListener('click', async () => {
     const data = currentData(recipientEmail, recipientName);
     wrap.innerHTML = buildTemplatePagesForData(activeTemplate, data);
     await paginate(wrap);
+    window.scrollTo(0, 0);
+
+    const opt = {
+      margin: 0,
+      pagebreak: { mode: ['css'] },
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, logging: true, scrollY: 0 },
+      jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] }
+    };
     
-    const pages = wrap.querySelectorAll('.page');
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ unit: 'px', format: [794, 1123], orientation: 'portrait' });
-    
-    for(let i = 0; i < pages.length; i++){
-      const canvas = await html2canvas(pages[i], {
-        scale: 2, useCORS: true, backgroundColor: '#ffffff',
-        width: 794, height: 1123,
-        allowTaint: true
-      });
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
-      if(i > 0) pdf.addPage([794, 1123], 'portrait');
-      pdf.addImage(imgData, 'JPEG', 0, 0, 794, 1123);
+    try {
+      const blob = await html2pdf().set(opt).from(wrap).toBlob();
+      return blob;
+    } catch(err) {
+      console.error('html2pdf error:', err);
+      throw err;
     }
-    return pdf.output('blob');
   }
 
   try {
