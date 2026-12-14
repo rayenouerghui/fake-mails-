@@ -1208,6 +1208,9 @@ async function fetchEPData(epId){
         id
         status
         an_signed_at
+        date_approved
+        date_matched
+        status_updated_at
         opportunity {
           id
           title
@@ -1275,11 +1278,16 @@ async function fetchEPData(epId){
   const transportation = formatLogistic('transportation', oppDetails.logistics_info);
   const benefits = formatBenefits(oppDetails.logistics_info, transportation);
 
-  // Step 6: Format acceptance date/time
-  const acceptanceDate = application.an_signed_at;
+  // Step 6: Format acceptance date/time and approval date
+  const acceptanceDate = application.an_signed_at || application.date_matched;
+  // Real approval date; status_updated_at is only a last resort
+  const approvalDate = application.date_approved || acceptanceDate || application.status_updated_at;
+  console.log('Dates -> an_signed_at:', application.an_signed_at,
+              'date_approved:', application.date_approved,
+              'status_updated_at:', application.status_updated_at);
   const randomTime = generateRandomTime();
   const emailDateTime = formatDateTimeForInput(acceptanceDate, randomTime);
-  const approvalDateTime = emailDateTime;
+  const approvalDateTime = formatDateTimeForInput(approvalDate, randomTime);
 
   // Get manager info
   const manager = person.managers && person.managers.length > 0 ? person.managers[0] : null;
@@ -1812,9 +1820,6 @@ async function autoFetchEPData(){
       els.sendDate.value = data.emailDateTime;
     }
 
-    // Always auto-fill replies when fetch is successful (regardless of template)
-    autoFillProgramReplies();
-
     // Populate program-specific fields if program template is active
     if(activeTemplate === 'program'){
       els.programManagerName.value = data.managerName;
@@ -1854,6 +1859,9 @@ async function autoFetchEPData(){
         els.sendDate.value = data.approvalDate;
       }
     }
+
+    // Replies are computed AFTER sendDate is final, so they follow it
+    autoFillProgramReplies();
 
     els.statusMsg.textContent = '✅ EP data fetched successfully!';
     setTimeout(() => { els.statusMsg.textContent = ''; }, 3000);
