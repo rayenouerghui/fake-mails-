@@ -1536,7 +1536,12 @@ function buildGoalPage(data){
 function buildAPDPage(data){
   const title = 'APD (Approved) Stage';
   const healthInsuranceLink = 'https://drive.google.com/file/d/1Bbz_ijvOnyPzGJWWWvNj4kReyhelNzab/view';
-  const body = `
+  const managerName = data.apdManagerName || data.senderFullName;
+  const managerPosition = data.apdManagerPosition || 'Manager';
+  const managerEmail = data.apdManagerEmail || data.senderEmail;
+  const managerPhone = data.apdManagerPhone || '+216 99 123 456';
+
+  const page1Body = `
   <div class="body-text">
     <p>Dear <strong class="name-blue">${escapeHtml(data.epName)}</strong>,</p>
     <p>I hope this email finds you well.</p>
@@ -1555,6 +1560,10 @@ function buildAPDPage(data){
     <p>Having valid health insurance covering the <strong>entire duration of your experience is mandatory</strong>. You are responsible for ensuring that your insurance meets the requirements of your destination country and covers your stay.</p>
     <p>Please refer to the following booklet for more information regarding health insurance:</p>
     <p><a class="meet-link" href="${escapeHtml(healthInsuranceLink)}">Health Insurance Booklet</a></p>
+  </div>`;
+
+  const page2Body = `
+  <div class="body-text">
     <p><strong>3. Flight Ticket</strong></p>
     <p>- Book your flight ticket before the project start date and share your travel details with us.</p>
     <p>- Avoid booking too close to your realization date to prevent any last-minute issues.</p>
@@ -1565,12 +1574,15 @@ function buildAPDPage(data){
     <p>If you face any problems or have any questions at any stage (visa, insurance, flight ticket, or any other matter), please do not hesitate to reach out to us. We are here to support you every step of the way!</p>
     <p>We are very proud of the progress you have made so far, and we cannot wait to see you embark on your global journey.</p>
     <p style="margin-bottom:2px;">Best regards,</p>
-    <p style="margin-bottom:2px;"><strong>${escapeHtml(data.apdManagerName || data.senderFullName)}</strong></p>
-    <p style="margin-bottom:2px;">${escapeHtml(data.apdManagerPosition || 'Manager')}</p>
-    <p style="margin-bottom:2px;">${escapeHtml(data.apdManagerEmail || data.senderEmail)}</p>
-    <p>${escapeHtml(data.apdManagerPhone || '+216 99 123 456')}</p>
+    <p style="margin-bottom:2px;"><strong>${escapeHtml(managerName)}</strong></p>
+    <p style="margin-bottom:2px;">${escapeHtml(managerPosition)}</p>
+    <p style="margin-bottom:2px;">${escapeHtml(managerEmail)}</p>
+    <p>${escapeHtml(managerPhone)}</p>
   </div>`;
-  return `<div class="page">${printHeaderHtml(title, data)}${metaBlockHtml(data.toEmail, data.sendDateFormatted, title, data)}${body}${replyBlockHtml(data)}${footerHtml(1,1)}</div>`;
+
+  const page1 = `<div class="page">${printHeaderHtml(title,data)}${metaBlockHtml(data.toEmail, data.sendDateFormatted, title, data)}${page1Body}${footerHtml(1,2)}</div>`;
+  const page2 = `<div class="page">${printHeaderHtml(title,data)}${page2Body}${replyBlockHtml(data)}${footerHtml(2,2)}</div>`;
+  return page1 + page2;
 }
 
 function currentData(toEmailOverride, epNameOverride){
