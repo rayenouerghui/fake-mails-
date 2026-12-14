@@ -2010,8 +2010,8 @@ els.downloadBtn.addEventListener('click', async () => {
   } catch(err) {
     document.body.removeChild(wrap);
     els.downloadBtn.disabled = false;
-    els.statusMsg.textContent = 'Something went wrong generating the files.';
-    console.error(err);
+    els.statusMsg.textContent = `❌ Error: ${err.message || err}`;
+    console.error('PDF generation error:', err);
   }
 });
 
