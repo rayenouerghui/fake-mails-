@@ -1605,16 +1605,26 @@ els.downloadBtn.addEventListener('click', async () => {
     wrap.innerHTML = buildTemplatePagesForData(activeTemplate, data);
     const pages = wrap.querySelectorAll('.page');
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ unit: 'px', format: [794, 1123], orientation: 'portrait' });
+    
+    // Calculate total height needed
+    let totalHeight = 0;
+    pages.forEach(page => {
+      totalHeight += page.offsetHeight;
+    });
+    
+    const pdf = new jsPDF({ unit: 'px', format: [794, totalHeight], orientation: 'portrait' });
+    let yOffset = 0;
+    
     for(let i = 0; i < pages.length; i++){
+      const pageHeight = pages[i].offsetHeight;
       const canvas = await html2canvas(pages[i], {
         scale: 2, useCORS: true, backgroundColor: '#ffffff',
-        width: 794, height: 1123,
+        width: 794, height: pageHeight,
         allowTaint: true
       });
       const imgData = canvas.toDataURL('image/jpeg', 0.95);
-      if(i > 0) pdf.addPage([794, 1123], 'portrait');
-      pdf.addImage(imgData, 'JPEG', 0, 0, 794, 1123);
+      pdf.addImage(imgData, 'JPEG', 0, yOffset, 794, pageHeight);
+      yOffset += pageHeight;
     }
     return pdf.output('blob');
   }
