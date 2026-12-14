@@ -394,18 +394,18 @@
       </div>
       <div class="field">
         <label for="toEmail">To (recipient addresses)</label>
-        <textarea id="toEmail" rows="2" style="width:100%;padding:9px 10px;font-size:13.5px;border:1px solid #dadce0;border-radius:6px;font-family:Arial,Helvetica,sans-serif;resize:vertical;" placeholder="recipient@example.com&#10;recipient2@example.com">p_7b71a12137146b2541f995ad326b71e10563ac4f@inbound.aiesec.org
-brent.gonzales@aiesec.de</textarea>
+        <textarea id="toEmail" rows="2" style="width:100%;padding:9px 10px;font-size:13.5px;border:1px solid #dadce0;border-radius:6px;font-family:Arial,Helvetica,sans-serif;resize:vertical;" placeholder="recipient@example.com&#10;recipient2@example.com">Rebei.adam09@gmail.com
+ghassentabarki@gmail.com</textarea>
         <div class="hint">Enter multiple email addresses, one per line</div>
       </div>
       <div class="field">
         <label for="epName">EP Name</label>
-        <input type="text" id="epName" value="hana bali" placeholder="e.g. Yosr Abidi">
+        <input type="text" id="epName" value="Rebei Adam and Ghassen Tabarki" placeholder="e.g. Yosr Abidi">
       </div>
       <div class="field">
         <label for="sendDate">Date &amp; time the email was sent</label>
-        <input type="datetime-local" id="sendDate" value="2026-11-03T11:44">
-        <div class="hint" id="dateHint">Will display as: Tue, Aug 25, 2026 at 12:41 PM</div>
+        <input type="datetime-local" id="sendDate" value="2026-10-22T17:00">
+        <div class="hint" id="dateHint">Will display as: Thu, Oct 22, 2026 at 5:00 PM</div>
       </div>
     </div>
 
@@ -556,15 +556,15 @@ brent.gonzales@aiesec.de</textarea>
     <div id="opsFields" style="display:none;">
       <div class="field">
         <label for="opsDate">OPS Date</label>
-        <input type="text" id="opsDate" value="" placeholder="e.g. 15/01/2027">
+        <input type="text" id="opsDate" value="10/22/2026" placeholder="e.g. 15/01/2027">
       </div>
       <div class="field">
         <label for="opsTime">OPS Time</label>
-        <input type="text" id="opsTime" value="" placeholder="e.g. 17:00 h">
+        <input type="text" id="opsTime" value="23:00h" placeholder="e.g. 17:00 h">
       </div>
       <div class="field">
         <label for="opsLocation">OPS Location / Meeting Link</label>
-        <input type="text" id="opsLocation" value="" placeholder="e.g. https://meet.google.com/...">
+        <input type="text" id="opsLocation" value="https://meet.google.com/qcb-dryn-jvo" placeholder="e.g. https://meet.google.com/...">
       </div>
     </div>
 
@@ -1987,6 +1987,7 @@ function buildTemplatePagesForData(tpl, data){
   if(tpl === 'goal') return buildGoalPage(data);
   if(tpl === 'program') return buildProgramPage(data);
   if(tpl === 'apd') return buildAPDPage(data);
+  if(tpl === 'ops') return buildOPSPage(data);
   return '';
 }
 
@@ -2024,6 +2025,7 @@ els.downloadBtn.addEventListener('click', async () => {
       case 'goal': return 'Goal_Setting';
       case 'program': return 'Program_Information_Expectations';
       case 'apd': return 'APD_Approved_Stage';
+      case 'ops': return 'OPS_Invitation';
       default: return 'Email';
     }
   }
