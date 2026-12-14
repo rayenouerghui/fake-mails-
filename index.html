@@ -1208,6 +1208,7 @@ async function fetchEPData(epId){
         id
         status
         an_signed_at
+        approved_at
         opportunity {
           id
           title
@@ -1275,10 +1276,12 @@ async function fetchEPData(epId){
   const transportation = formatLogistic('transportation', oppDetails.logistics_info);
   const benefits = formatBenefits(oppDetails.logistics_info, transportation);
 
-  // Step 6: Format acceptance date/time
+  // Step 6: Format acceptance date/time and approval date
   const acceptanceDate = application.an_signed_at;
+  const approvalDate = application.approved_at || acceptanceDate;
   const randomTime = generateRandomTime();
   const emailDateTime = formatDateTimeForInput(acceptanceDate, randomTime);
+  const approvalDateTime = formatDateTimeForInput(approvalDate, randomTime);
 
   // Get manager info
   const manager = person.managers && person.managers.length > 0 ? person.managers[0] : null;
@@ -1302,7 +1305,7 @@ async function fetchEPData(epId){
     accommodation: accommodation,
     benefits: benefits,
     emailDateTime: emailDateTime,
-    approvalDate: emailDateTime,
+    approvalDate: approvalDateTime,
     startDate: startDate,
     endDate: endDate
   };
