@@ -1291,6 +1291,8 @@ async function fetchEPData(epId){
     email: person.email,
     managerName: managerName,
     managerEmail: managerEmail,
+    managerPosition: 'Manager',
+    managerPhone: '+216 99 123 456',
     opportunityId: opportunity.id,
     opportunityTitle: opportunity.title,
     opportunityDescription: opportunity.description,
@@ -1299,7 +1301,10 @@ async function fetchEPData(epId){
     salary: salary,
     accommodation: accommodation,
     benefits: benefits,
-    emailDateTime: emailDateTime
+    emailDateTime: emailDateTime,
+    approvalDate: emailDateTime,
+    startDate: startDate,
+    endDate: endDate
   };
 }
 
@@ -1806,6 +1811,35 @@ async function autoFetchEPData(){
       els.programSalary.value = data.salary;
       els.programAccommodation.value = data.accommodation;
       els.programBenefits.value = data.benefits;
+    }
+
+    // Populate APD-specific fields if APD template is active
+    if(activeTemplate === 'apd'){
+      // Set opportunity dates
+      if(data.startDate){
+        els.apdStartDate.value = data.startDate;
+      }
+      if(data.endDate){
+        els.apdEndDate.value = data.endDate;
+      }
+      // Calculate duration
+      if(data.startDate && data.endDate){
+        const start = new Date(data.startDate);
+        const end = new Date(data.endDate);
+        const diffTime = Math.abs(end - start);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        const weeks = Math.ceil(diffDays / 7);
+        els.apdDuration.value = `${weeks} weeks (${diffDays} days)`;
+      }
+      // Set manager details
+      els.apdManagerName.value = data.managerName || els.senderFullName.value;
+      els.apdManagerPosition.value = data.managerPosition || 'Manager';
+      els.apdManagerEmail.value = data.managerEmail || els.senderEmail.value;
+      els.apdManagerPhone.value = data.managerPhone || '+216 99 123 456';
+      // Use approval date as email date if available
+      if(data.approvalDate){
+        els.sendDate.value = data.approvalDate;
+      }
     }
 
     els.statusMsg.textContent = '✅ EP data fetched successfully!';
