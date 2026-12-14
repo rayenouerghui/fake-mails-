@@ -1683,23 +1683,22 @@ els.downloadBtn.addEventListener('click', async () => {
     const data = currentData(recipientEmail, recipientName);
     wrap.innerHTML = buildTemplatePagesForData(activeTemplate, data);
     await paginate(wrap);
-    window.scrollTo(0, 0);
-
-    const opt = {
-      margin: 0,
-      pagebreak: { mode: ['css'] },
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, logging: true, scrollY: 0 },
-      jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] }
-    };
     
-    try {
-      const blob = await html2pdf().set(opt).from(wrap).toBlob();
-      return blob;
-    } catch(err) {
-      console.error('html2pdf error:', err);
-      throw err;
+    const pages = wrap.querySelectorAll('.page');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'px', format: [794, 1123], orientation: 'portrait' });
+    
+    for(let i = 0; i < pages.length; i++){
+      const canvas = await html2canvas(pages[i], {
+        scale: 2, useCORS: true, backgroundColor: '#ffffff',
+        width: 794, height: 1123,
+        allowTaint: true
+      });
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      if(i > 0) pdf.addPage([794, 1123], 'portrait');
+      pdf.addImage(imgData, 'JPEG', 0, 0, 794, 1123);
     }
+    return pdf.output('blob');
   }
 
   try {
