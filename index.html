@@ -1954,7 +1954,7 @@ els.downloadBtn.addEventListener('click', async () => {
     };
     
     try {
-      const blob = await html2pdf().set(opt).from(wrap).toBlob();
+      const blob = await html2pdf().set(opt).from(wrap).outputPdf('blob');
       return blob;
     } catch(err) {
       console.error('html2pdf error:', err);
