@@ -697,6 +697,31 @@ function formatSendDate(value){
   return `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} at ${h}:${min} ${ampm}`;
 }
 
+function addRandomMinutes(dateStr, minMinutes = 30, maxMinutes = 90){
+  if(!dateStr) return '';
+  const d = new Date(dateStr);
+  if(isNaN(d.getTime())) return '';
+  const randomOffset = Math.floor(Math.random() * (maxMinutes - minMinutes + 1)) + minMinutes;
+  d.setMinutes(d.getMinutes() + randomOffset);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const hours = String(d.getHours()).padStart(2, '0');
+  const minutes = String(d.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
+function autoUpdateReplyDates(){
+  const sendDate = els.sendDate.value;
+  if(sendDate){
+    els.replyDate.value = addRandomMinutes(sendDate, 30, 90);
+    const replyDate = els.replyDate.value;
+    if(replyDate){
+      els.reply2Date.value = addRandomMinutes(replyDate, 15, 45);
+    }
+  }
+}
+
 function formatPrintTimestamp(date){
   const mm=date.getMonth()+1, dd=date.getDate(), yy=String(date.getFullYear()).slice(-2);
   let h=date.getHours(); const min=String(date.getMinutes()).padStart(2,'0');
@@ -1360,12 +1385,41 @@ els.includeReply.addEventListener('change', () => {
   if(!els.includeReply.checked){
     els.includeReply2.checked = false;
     els.replyFields2.style.display = 'none';
+  } else {
+    // Auto-update reply date when enabling reply
+    autoUpdateReplyDates();
   }
   render();
 });
 
 els.includeReply2.addEventListener('change', () => {
   els.replyFields2.style.display = els.includeReply2.checked ? 'block' : 'none';
+  if(els.includeReply2.checked){
+    // Auto-update nested reply date when enabling
+    const replyDate = els.replyDate.value;
+    if(replyDate){
+      els.reply2Date.value = addRandomMinutes(replyDate, 15, 45);
+    }
+  }
+  render();
+});
+
+// Auto-update reply dates when email date changes
+els.sendDate.addEventListener('change', () => {
+  if(els.includeReply.checked){
+    autoUpdateReplyDates();
+  }
+  render();
+});
+
+// Auto-update nested reply date when reply date changes
+els.replyDate.addEventListener('change', () => {
+  if(els.includeReply2.checked){
+    const replyDate = els.replyDate.value;
+    if(replyDate){
+      els.reply2Date.value = addRandomMinutes(replyDate, 15, 45);
+    }
+  }
   render();
 });
 
@@ -1380,14 +1434,14 @@ els.bulkEmails.addEventListener('input', () => {
   render();
 });
 
-[els.toEmail, els.epName, els.epId, els.epId2, els.sendDate,
+[els.toEmail, els.epName, els.epId, els.epId2,
  els.lcName, els.hostCountry, els.debriefDate, els.debriefTime, els.debriefLink,
  els.senderName, els.senderEmail, els.senderFullName, els.goalFormLink,
  els.programJobDescription, els.programSalary, els.programAccommodation, els.programBenefits,
  els.programContractFees, els.programAeppLink, els.programStandardsLink,
  els.programManagerName, els.programManagerPosition, els.programManagerEmail, els.programManagerPhone,
- els.replyName, els.replyEmail, els.replyDate, els.replyText,
- els.reply2Name, els.reply2Email, els.reply2Date, els.reply2Text,
+ els.replyName, els.replyEmail, els.replyText,
+ els.reply2Name, els.reply2Email, els.reply2Text,
  els.d2Subject, els.d2DateTime, els.d2Link
 ].forEach(el => el.addEventListener('input', render));
 
