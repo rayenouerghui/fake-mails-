@@ -1949,12 +1949,17 @@ els.downloadBtn.addEventListener('click', async () => {
       margin: 0,
       pagebreak: { mode: ['css'] },
       image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0 },
+      html2canvas: { scale: 2, useCORS: true, logging: true, scrollY: 0 },
       jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] }
     };
-
-    // html2pdf 0.10.1: use outputPdf('blob'), not toBlob()
-    return await html2pdf().set(opt).from(wrap).outputPdf('blob');
+    
+    try {
+      const blob = await html2pdf().set(opt).from(wrap).toBlob();
+      return blob;
+    } catch(err) {
+      console.error('html2pdf error:', err);
+      throw err;
+    }
   }
 
   try {
@@ -2005,8 +2010,8 @@ els.downloadBtn.addEventListener('click', async () => {
   } catch(err) {
     document.body.removeChild(wrap);
     els.downloadBtn.disabled = false;
-    els.statusMsg.textContent = `❌ Error: ${err.message || err}`;
-    console.error('PDF generation error:', err);
+    els.statusMsg.textContent = 'Something went wrong generating the files.';
+    console.error(err);
   }
 });
 
