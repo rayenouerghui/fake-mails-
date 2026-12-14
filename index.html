@@ -1549,7 +1549,6 @@ function setTemplate(tpl){
   else if(tpl === 'program'){ 
     els.tplProgram.classList.add('active'); 
     els.programFields.style.display = 'block'; 
-    autoFillProgramReplies();
   }
   els.bulkSection.style.display = 'block';
   updateBulkCount();
@@ -1706,6 +1705,8 @@ async function autoFetchEPData(){
       els.programSalary.value = data.salary;
       els.programAccommodation.value = data.accommodation;
       els.programBenefits.value = data.benefits;
+      // Auto-fill replies with the newly fetched data
+      autoFillProgramReplies();
     }
 
     els.statusMsg.textContent = '✅ EP data fetched successfully!';
