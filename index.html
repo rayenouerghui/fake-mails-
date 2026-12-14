@@ -625,7 +625,7 @@ ghassentabarki@gmail.com</textarea>
         <!-- Nested reply (reply to reply) -->
         <div class="field" style="display:flex;align-items:center;gap:8px;margin-bottom:10px;margin-top:12px;">
           <input type="checkbox" id="includeReply2" checked style="width:auto;margin:0;">
-          <label for="includeReply2" style="margin:0;font-size:13px;font-weight:bold;cursor:pointer;">Include a reply to this reply (nested reply)</label>
+          <label for="includeReply2" style="margin:0;font-size:13px;font-weight:bold;cursor:pointer;">Include a reply to the original email (reply all)</label>
         </div>
         <div id="replyFields2" style="display:none;">
           <div class="field">
@@ -1107,7 +1107,7 @@ function replyBlockHtml(data){
     html += `
     <div class="reply-thread-nested">
       <div class="reply-meta-row">
-        <span class="reply-sender-bold">${escapeHtml(data.reply2Name)} &lt;${escapeHtml(data.reply2Email)}&gt;<br><span style="font-weight:normal;">To: ${escapeHtml(data.replyEmail)}</span></span>
+        <span class="reply-sender-bold">${escapeHtml(data.reply2Name)} &lt;${escapeHtml(data.reply2Email)}&gt;<br><span style="font-weight:normal;">To: ${escapeHtml(data.senderEmail)}</span></span>
         <span class="reply-datetime-right">${escapeHtml(data.reply2DateFormatted)}</span>
       </div>
       <div style="margin-top:10px;">
