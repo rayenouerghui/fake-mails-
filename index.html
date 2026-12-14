@@ -1651,11 +1651,13 @@ els.downloadBtn.addEventListener('click', async () => {
   const entries = bulkMode ? parseBulkEntries() : [];
   if(bulkMode && entries.length === 0) return;
 
-  const wrap = els.previewRoot;
-  wrap.classList.add('exporting');
+  const wrap = document.createElement('div');
+  wrap.className = 'page-wrap';
+  wrap.style.position = 'absolute';
+  wrap.style.left = '-9999px';
+  wrap.style.top = '0';
+  document.body.appendChild(wrap);
   els.downloadBtn.disabled = true;
-
-  const originalInner = wrap.innerHTML;
 
   function sanitizeFileName(str){
     return String(str || 'file')
@@ -1687,10 +1689,17 @@ els.downloadBtn.addEventListener('click', async () => {
       margin: 0,
       pagebreak: { mode: ['css'] },
       image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0 },
+      html2canvas: { scale: 2, useCORS: true, logging: true, scrollY: 0 },
       jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] }
     };
-    return html2pdf().set(opt).from(wrap).toBlob();
+    
+    try {
+      const blob = await html2pdf().set(opt).from(wrap).toBlob();
+      return blob;
+    } catch(err) {
+      console.error('html2pdf error:', err);
+      throw err;
+    }
   }
 
   try {
@@ -1715,8 +1724,7 @@ els.downloadBtn.addEventListener('click', async () => {
       document.body.removeChild(link);
       URL.revokeObjectURL(link.href);
 
-      wrap.innerHTML = originalInner;
-      wrap.classList.remove('exporting');
+      document.body.removeChild(wrap);
       els.downloadBtn.disabled = false;
       els.statusMsg.textContent = `✅ ZIP downloaded (${total} PDFs). Extract the folder to see each person's invitation.`;
       setTimeout(() => { els.statusMsg.textContent = ''; }, 7000);
@@ -1734,15 +1742,13 @@ els.downloadBtn.addEventListener('click', async () => {
       document.body.removeChild(link);
       URL.revokeObjectURL(link.href);
 
-      wrap.innerHTML = originalInner;
-      wrap.classList.remove('exporting');
+      document.body.removeChild(wrap);
       els.downloadBtn.disabled = false;
       els.statusMsg.textContent = 'PDF downloaded ✓';
       setTimeout(() => { els.statusMsg.textContent = ''; }, 3000);
     }
   } catch(err) {
-    wrap.innerHTML = originalInner;
-    wrap.classList.remove('exporting');
+    document.body.removeChild(wrap);
     els.downloadBtn.disabled = false;
     els.statusMsg.textContent = 'Something went wrong generating the files.';
     console.error(err);
