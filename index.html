@@ -169,6 +169,7 @@
   .page-wrap.exporting .page {
     box-shadow: none;
     margin-bottom: 0;
+    height: 1122px;
   }
   .page:not(:last-child) {
     page-break-after: always;
@@ -229,8 +230,9 @@
   .meta-sender-name { font-weight: bold; }
   .meta-datetime { color: #5f6368; white-space: nowrap; }
 
-  .email-body-logo { height: 54px; display: block; margin: 0 0 70px 0; }
+  .email-body-logo { height: 54px; display: block; margin: 0 0 30px 0; }
   .body-text { font-size: 14px; color: #202124; line-height: 1.7; }
+  .body-text img { max-height: 480px; width: auto; max-width: 100%; }
   .body-text p { margin: 0 0 16px 0; }
   .body-text ul { margin: 0 0 16px 0; padding-left: 20px; }
   .body-text li { margin: 0 0 4px 0; }
@@ -774,6 +776,79 @@ function metaBlockHtml(toEmail, sendDateFormatted, subject, data){
 
 function footerHtml(pageNo, totalPages){
   return `<div class="print-footer"><span class="url">${GMAIL_URL}</span><span class="pageno">${pageNo}/${totalPages}</span></div>`;
+}
+
+async function paginate(root){
+  // wait for images, otherwise heights are measured wrong
+  await Promise.all([...root.querySelectorAll('img')].map(i =>
+    i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
+
+  const LIMIT = 1123 - 80;   // bottom of usable area (leaves room for the footer)
+
+  // remove old footers, they are re-added with correct numbering at the end
+  root.querySelectorAll('.print-footer').forEach(f => f.remove());
+
+  // the blocks that can be moved to the next page
+  const getAtoms = page => {
+    const atoms = [];
+    [...page.children].forEach(ch => {
+      if(ch.classList.contains('print-header')) return;
+      if(ch.classList.contains('body-text') || ch.classList.contains('d2-body-text')){
+        [...ch.children].forEach(c => atoms.push(c));
+      } else atoms.push(ch);
+    });
+    return atoms;
+  };
+
+  let pages = [...root.querySelectorAll('.page')];
+  for(let i = 0; i < pages.length; i++){
+    const page = pages[i];
+    const atoms = getAtoms(page);
+
+    // first block that crosses the bottom (never the first block of a page, to avoid endless loops)
+    const cut = atoms.findIndex((a, idx) =>
+      idx > 0 && a.offsetTop + a.offsetHeight > LIMIT);
+    if(cut === -1) continue;
+
+    // build a new A4 page right after this one
+    const next = document.createElement('div');
+    next.className = 'page';
+    next.innerHTML = page.querySelector('.print-header').outerHTML;
+
+    const moving = atoms.slice(cut);
+    let wrapper = null, wrapperClass = null;
+    moving.forEach(a => {
+      const parent = a.parentElement;
+      const isInBody = parent !== page;
+      if(isInBody){
+        if(!wrapper || wrapperClass !== parent.className){
+          wrapper = document.createElement('div');
+          wrapperClass = parent.className;
+          wrapper.className = wrapperClass;
+          next.appendChild(wrapper);
+        }
+        wrapper.appendChild(a);
+      } else {
+        wrapper = null;
+        next.appendChild(a);
+      }
+    });
+
+    page.after(next);
+    pages.splice(i + 1, 0, next);   // the new page is checked too, in case it also overflows
+  }
+
+  // footers with the right numbers
+  pages.forEach((p, i) => p.insertAdjacentHTML('beforeend', footerHtml(i + 1, pages.length)));
+}
+
+let pgToken = 0;
+async function paginatePreview(){
+  const t = ++pgToken;
+  await Promise.all([...els.previewRoot.querySelectorAll('img')].map(i =>
+    i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
+  if(t !== pgToken) return;
+  await paginate(els.previewRoot);
 }
 
 function replyBlockHtml(data){
@@ -1373,6 +1448,7 @@ function render(){
   else if(activeTemplate === 'debriefv2') els.previewRoot.innerHTML = buildDebriefV2Page(data);
   else if(activeTemplate === 'goal') els.previewRoot.innerHTML = buildGoalPage(data);
   else if(activeTemplate === 'program') els.previewRoot.innerHTML = buildProgramPage(data);
+  paginatePreview();
   const bulkMode = els.bulkEnabled.checked;
   const entries = bulkMode ? parseBulkEntries() : [];
   els.downloadBtn.disabled = false;
@@ -1604,29 +1680,17 @@ els.downloadBtn.addEventListener('click', async () => {
   async function renderPagesToPdfBlob(recipientEmail, recipientName){
     const data = currentData(recipientEmail, recipientName);
     wrap.innerHTML = buildTemplatePagesForData(activeTemplate, data);
-    
-    const element = wrap.querySelector('.page-wrap');
-    
+    await paginate(wrap);
+    window.scrollTo(0, 0);
+
     const opt = {
       margin: 0,
-      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
+      pagebreak: { mode: ['css'] },
       image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { 
-        scale: 2, 
-        useCORS: true, 
-        logging: false,
-        letterRendering: true
-      },
-      jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait' }
+      html2canvas: { scale: 2, useCORS: true, logging: false, scrollY: 0 },
+      jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] }
     };
-    
-    return new Promise((resolve, reject) => {
-      html2pdf().set(opt).from(element).toBlob().then(blob => {
-        resolve(blob);
-      }).catch(err => {
-        reject(err);
-      });
-    });
+    return html2pdf().set(opt).from(wrap).toBlob();
   }
 
   try {
