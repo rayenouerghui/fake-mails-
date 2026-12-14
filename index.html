@@ -388,8 +388,9 @@
         <input type="email" id="senderEmail" value="rayenouerghui@aiesec.net" placeholder="e.g. rayenouerghui@aiesec.net">
       </div>
       <div class="field">
-        <label for="toEmail">To (recipient address)</label>
-        <input type="email" id="toEmail" placeholder="recipient@example.com">
+        <label for="toEmail">To (recipient addresses)</label>
+        <textarea id="toEmail" rows="2" style="width:100%;padding:9px 10px;font-size:13.5px;border:1px solid #dadce0;border-radius:6px;font-family:Arial,Helvetica,sans-serif;resize:vertical;" placeholder="recipient@example.com&#10;recipient2@example.com"></textarea>
+        <div class="hint">Enter multiple email addresses, one per line</div>
       </div>
       <div class="field">
         <label for="epName">EP Name</label>
@@ -722,6 +723,17 @@ function autoUpdateReplyDates(){
   }
 }
 
+function parseToEmails(value){
+  if(!value) return [];
+  return value.split('\n').map(e => e.trim()).filter(e => e !== '');
+}
+
+function formatToEmails(emails){
+  if(!emails || emails.length === 0) return '';
+  if(emails.length === 1) return escapeHtml(emails[0]);
+  return emails.map(e => escapeHtml(e)).join(', ');
+}
+
 function formatPrintTimestamp(date){
   const mm=date.getMonth()+1, dd=date.getDate(), yy=String(date.getFullYear()).slice(-2);
   let h=date.getHours(); const min=String(date.getMinutes()).padStart(2,'0');
@@ -738,6 +750,8 @@ function metaBlockHtml(toEmail, sendDateFormatted, subject, data){
   let msgCount = '1 message';
   if(data.includeReply && data.includeReply2) msgCount = '3 messages';
   else if(data.includeReply) msgCount = '2 messages';
+  const toEmailsList = parseToEmails(toEmail);
+  const toEmailsDisplay = formatToEmails(toEmailsList);
   return `
   <div class="gmail-top-row">
     <img class="aiesec-mini-logo" src="${LOGO_SRC}" alt="AIESEC" />
@@ -751,7 +765,7 @@ function metaBlockHtml(toEmail, sendDateFormatted, subject, data){
       <span class="meta-sender-name">${escapeHtml(data.senderName)} &lt;${escapeHtml(data.senderEmail)}&gt;</span>
       <span class="meta-datetime">${escapeHtml(sendDateFormatted)}</span>
     </div>
-    <div>To: ${escapeHtml(toEmail)}</div>
+    <div>To: ${toEmailsDisplay}</div>
   </div>
   <img class="email-body-logo" src="${LOGO_SRC}" alt="AIESEC" />`;
 }
