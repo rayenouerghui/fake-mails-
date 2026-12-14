@@ -805,14 +805,14 @@ function autoFillProgramReplies(){
   const lcName = els.lcName.value.trim();
   const senderEmail = els.senderEmail.value.trim();
   
-  // Generate inbound email for EP
-  const epInboundEmail = `p_${generateRandomHash()}@inbound.aiesec.org`;
-  
   // First reply: EP confirms
   els.includeReply.checked = true;
   els.replyFields.style.display = 'block';
   els.replyName.value = epName;
-  els.replyEmail.value = epInboundEmail;
+  // Use the email from the field (will be set by fetch, or generate inbound if not set)
+  if(!els.replyEmail.value || !els.replyEmail.value.includes('@')){
+    els.replyEmail.value = `p_${generateRandomHash()}@inbound.aiesec.org`;
+  }
   els.replyText.value = 'I confirm. Thank you for the update!';
   
   // Second reply: LCVP confirms if country is in our data
@@ -1690,6 +1690,7 @@ async function autoFetchEPData(){
     els.toEmail.value = data.email;
     els.epId.value = epId;
     els.epId2.value = epId;
+    els.replyEmail.value = data.email;
 
     // Update email date/time with acceptance date
     if(data.emailDateTime){
