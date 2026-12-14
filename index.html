@@ -281,6 +281,13 @@
   .reply-body-text { font-size: 13.5px; color: #202124; line-height: 1.6; white-space: pre-wrap; word-break: break-word; margin-bottom: 6px; }
   .reply-quoted { font-size: 12px; color: #5f6368; }
 
+  /* Nested reply (reply to reply) */
+  .reply-thread-nested {
+    margin-top: 14px;
+    border-top: 1px solid #dadce0;
+    padding-top: 12px;
+  }
+
   /* ============ DEBRIEF V2 STYLES ============ */
   .d2-body-text { font-size: 15.5px; color: #202124; line-height: 1.7; }
   .d2-body-text p { margin: 0 0 18px 0; white-space: pre-wrap; }
@@ -360,6 +367,14 @@
 
     <!-- Common fields -->
     <div id="commonFields" style="display:none;">
+      <div class="field">
+        <label for="epIdFetch">EP ID (for auto-fetch from EXPA)</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="epIdFetch" placeholder="e.g. 6192730" style="flex:1;">
+          <button type="button" id="fetchBtn" style="padding:9px 12px;background:var(--accent);color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:bold;cursor:pointer;white-space:nowrap;">Fetch</button>
+        </div>
+        <div class="hint">Enter EP ID and click Fetch to auto-fill data from EXPA</div>
+      </div>
       <div class="field">
         <label for="senderFullName">Sender full name</label>
         <input type="text" id="senderFullName" value="Rayen Ouerghui" placeholder="e.g. Rayen Ouerghui">
@@ -476,10 +491,10 @@
       </div>
       <div class="field">
         <label for="programAeppLink">AEPP Link</label>
-        <input type="text" id="programAeppLink" value="https://example.com/aepp" placeholder="https://..."></div>
+        <input type="text" id="programAeppLink" value="https://drive.google.com/file/d/1qGGVIy5wtOWx1zaECdFQxmv1r84zeOeS/view" placeholder="https://..."></div>
       <div class="field">
         <label for="programStandardsLink">18 Exchange Standards Link</label>
-        <input type="text" id="programStandardsLink" value="https://example.com/18-xs" placeholder="https://..."></div>
+        <input type="text" id="programStandardsLink" value="https://drive.google.com/file/d/1y1GLLyQ_oJjI_KXpN4AvMApEOnY7omnU/view" placeholder="https://..."></div>
       <div class="field">
         <label for="programManagerName">Manager Full Name</label>
         <input type="text" id="programManagerName" value="Sara Ben Ali" placeholder="e.g. Sara Ben Ali">
@@ -520,6 +535,29 @@
         <div class="field">
           <label for="replyText">Reply message</label>
           <textarea id="replyText" rows="4" style="width:100%;padding:9px 10px;font-size:13.5px;border:1px solid #dadce0;border-radius:6px;font-family:Arial,Helvetica,sans-serif;resize:vertical;" placeholder="e.g. Thank you, I will be attending.">Thank you for the invitation, I will be attending.</textarea>
+        </div>
+        <!-- Nested reply (reply to reply) -->
+        <div class="field" style="display:flex;align-items:center;gap:8px;margin-bottom:10px;margin-top:12px;">
+          <input type="checkbox" id="includeReply2" style="width:auto;margin:0;">
+          <label for="includeReply2" style="margin:0;font-size:13px;font-weight:bold;cursor:pointer;">Include a reply to this reply (nested reply)</label>
+        </div>
+        <div id="replyFields2" style="display:none;">
+          <div class="field">
+            <label for="reply2Name">Nested reply sender name</label>
+            <input type="text" id="reply2Name" placeholder="e.g. Rayen Ouerghui">
+          </div>
+          <div class="field">
+            <label for="reply2Email">Nested reply sender email</label>
+            <input type="email" id="reply2Email" placeholder="e.g. rayenouerghui@aiesec.net">
+          </div>
+          <div class="field">
+            <label for="reply2Date">Nested reply date &amp; time</label>
+            <input type="datetime-local" id="reply2Date" value="2026-08-25T15:30">
+          </div>
+          <div class="field">
+            <label for="reply2Text">Nested reply message</label>
+            <textarea id="reply2Text" rows="4" style="width:100%;padding:9px 10px;font-size:13.5px;border:1px solid #dadce0;border-radius:6px;font-family:Arial,Helvetica,sans-serif;resize:vertical;" placeholder="e.g. Great, looking forward to seeing you there!">Great, looking forward to seeing you there!</textarea>
+          </div>
         </div>
       </div>
     </div>
@@ -577,6 +615,8 @@ const GMAIL_URL = "https://mail.google.com/mail/u/4/?ik=fddebf9a8a&amp;view=pt&a
 let activeTemplate = null; // 'visa' | 'novisa' | 'debrief' | 'debriefv2' | 'goal' | 'program'
 
 const els = {
+  epIdFetch: document.getElementById('epIdFetch'),
+  fetchBtn: document.getElementById('fetchBtn'),
   tplVisa: document.getElementById('tplVisa'),
   tplNoVisa: document.getElementById('tplNoVisa'),
   tplDebrief: document.getElementById('tplDebrief'),
@@ -609,6 +649,12 @@ const els = {
   replyEmail: document.getElementById('replyEmail'),
   replyDate: document.getElementById('replyDate'),
   replyText: document.getElementById('replyText'),
+  includeReply2: document.getElementById('includeReply2'),
+  replyFields2: document.getElementById('replyFields2'),
+  reply2Name: document.getElementById('reply2Name'),
+  reply2Email: document.getElementById('reply2Email'),
+  reply2Date: document.getElementById('reply2Date'),
+  reply2Text: document.getElementById('reply2Text'),
   senderFullName: document.getElementById('senderFullName'),
   senderName: document.getElementById('senderName'),
   senderEmail: document.getElementById('senderEmail'),
@@ -664,6 +710,9 @@ function printHeaderHtml(title, data){
 }
 
 function metaBlockHtml(toEmail, sendDateFormatted, subject, data){
+  let msgCount = '1 message';
+  if(data.includeReply && data.includeReply2) msgCount = '3 messages';
+  else if(data.includeReply) msgCount = '2 messages';
   return `
   <div class="gmail-top-row">
     <img class="aiesec-mini-logo" src="${LOGO_SRC}" alt="AIESEC" />
@@ -671,7 +720,7 @@ function metaBlockHtml(toEmail, sendDateFormatted, subject, data){
   </div>
   <hr class="sep">
   <p class="subject">${escapeHtml(subject)}</p>
-  <p class="message-count">1 message</p>
+  <p class="message-count">${msgCount}</p>
   <div class="meta-block">
     <div class="meta-row-top">
       <span class="meta-sender-name">${escapeHtml(data.senderName)} &lt;${escapeHtml(data.senderEmail)}&gt;</span>
@@ -688,7 +737,7 @@ function footerHtml(pageNo, totalPages){
 
 function replyBlockHtml(data){
   if(!data.includeReply) return '';
-  return `
+  let html = `
   <div class="reply-thread">
     <div class="reply-meta-row">
       <span class="reply-sender-bold">${escapeHtml(data.replyName)} &lt;${escapeHtml(data.replyEmail)}&gt;<br><span style="font-weight:normal;">To: ${escapeHtml(data.senderEmail)}</span></span>
@@ -697,8 +746,25 @@ function replyBlockHtml(data){
     <div style="margin-top:10px;">
       <div class="reply-body-text">${escapeHtml(data.replyText)}</div>
       <div class="reply-quoted">[Quoted text hidden]</div>
-    </div>
-  </div>`;
+    </div>`;
+  
+  // Add nested reply if enabled
+  if(data.includeReply2){
+    html += `
+    <div class="reply-thread-nested">
+      <div class="reply-meta-row">
+        <span class="reply-sender-bold">${escapeHtml(data.reply2Name)} &lt;${escapeHtml(data.reply2Email)}&gt;<br><span style="font-weight:normal;">To: ${escapeHtml(data.replyEmail)}</span></span>
+        <span class="reply-datetime-right">${escapeHtml(data.reply2DateFormatted)}</span>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="reply-body-text">${escapeHtml(data.reply2Text)}</div>
+        <div class="reply-quoted">[Quoted text hidden]</div>
+      </div>
+    </div>`;
+  }
+  
+  html += `</div>`;
+  return html;
 }
 
 function formatMultilineText(value){
@@ -710,6 +776,254 @@ function optionalLink(label, url, extraClass='meet-link'){
   if(!cleaned) return '';
   const safeUrl = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
   return `<p><strong>${escapeHtml(label)}:</strong> <a class="${extraClass}" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cleaned)}</a></p>`;
+}
+
+// ============ EXPA API FUNCTIONS ============
+const EXPA_API_BASE = 'https://gis-api.aiesec.org/graphql';
+const EXPA_TOKEN = 'xsroH801QXztzPYUER21OXyKHP3tjQXn7yev-uS9GVA';
+
+function mapProgrammeCode(code){
+  const mapping = {
+    'GT': 'Global Talent',
+    'GE': 'Global Teacher',
+    'GV': 'Global Volunteer'
+  };
+  return mapping[code] || code;
+}
+
+function calculateFee(programme, startDate, endDate){
+  if(programme !== 'Global Talent' && programme !== 'Global Teacher'){
+    return 'To be confirmed';
+  }
+
+  // Calculate duration in weeks from dates
+  if(startDate && endDate){
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const diffTime = Math.abs(end - start);
+    const diffWeeks = Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 7));
+
+    if(diffWeeks <= 6) return '230 DT';
+    if(diffWeeks <= 12) return '250 DT';
+    return '280 DT';
+  }
+
+  return 'To be confirmed';
+}
+
+function formatSalary(specificsInfo){
+  if(!specificsInfo) return 'Not specified';
+  const salary = specificsInfo.salary;
+  const currencyName = specificsInfo.salary_currency?.name || '';
+  if(salary && salary > 0){
+    return salary.toLocaleString() + (currencyName ? ' ' + currencyName : '') + ' per month';
+  }
+  return 'Not specified';
+}
+
+function formatLogistic(type, logisticsInfo){
+  if(!logisticsInfo) return 'Not specified';
+  const provided = logisticsInfo[`${type}_provided`];
+  const covered = logisticsInfo[`${type}_covered`];
+  const additionalInfo = logisticsInfo[`${type}_additional_info`];
+
+  let result;
+  if(type === 'food'){
+    if(provided === 'provided' && covered === 'covered') result = 'Meals will be provided and paid for.';
+    else if(provided === 'provided' && covered === 'not_covered') result = 'Meals will be provided but not paid for.';
+    else if(provided === 'not_provided' && covered === 'covered') result = '1 meal per day will be paid for but not provided.';
+    else if(provided === 'provided') result = 'Meals will be provided.';
+    else result = 'Food is not provided.';
+  } else if(type === 'accommodation'){
+    if(provided === 'provided' && covered === 'covered') result = 'Accommodation will be provided and paid for.';
+    else if(provided === 'provided' && covered === 'not_covered') result = 'Accommodation will be provided but not paid for.';
+    else if(provided === 'not_provided' && covered === 'covered') result = 'Accommodation costs will be covered but not provided.';
+    else if(provided === 'provided') result = 'Accommodation will be provided.';
+    else result = 'Accommodation is not provided.';
+  } else if(type === 'transportation'){
+    if(provided === 'provided' && covered === 'covered') result = 'A means of transportation will be provided and paid for.';
+    else if(provided === 'provided' && covered === 'not_covered') result = 'Transportation will be provided but not paid for.';
+    else if(provided === 'not_provided' && covered === 'covered') result = 'Transportation costs will be covered but not provided.';
+    else if(provided === 'provided') result = 'Transportation will be provided.';
+    else result = 'Transportation is not provided.';
+  } else {
+    result = 'Not specified';
+  }
+
+  if(additionalInfo && additionalInfo.trim()){
+    result += ' ' + additionalInfo.trim();
+  }
+  return result;
+}
+
+function formatBenefits(logisticsInfo, transportation){
+  if(!logisticsInfo) return 'Not specified';
+  const food = formatLogistic('food', logisticsInfo);
+  const computer = logisticsInfo.computer_provided === 'provided' ? 'Computer will be provided.' : 'Computer is not provided.';
+  return `${food} ${transportation} ${computer}`.trim();
+}
+
+function generateRandomTime(){
+  const hour = Math.floor(Math.random() * 14) + 8; // 8AM to 10PM (8-21)
+  const minute = Math.floor(Math.random() * 60).toString().padStart(2, '0');
+  return `${hour.toString().padStart(2, '0')}:${minute}`;
+}
+
+function formatDateTimeForInput(dateString, timeString){
+  if(!dateString) return '';
+  const date = new Date(dateString);
+  const year = date.getFullYear();
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  const day = date.getDate().toString().padStart(2, '0');
+  return `${year}-${month}-${day}T${timeString}`;
+}
+
+async function fetchFromExpa(query){
+  const response = await fetch(`${EXPA_API_BASE}?access_token=${EXPA_TOKEN}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query })
+  });
+  
+  if(response.status === 401 || response.status === 403){
+    throw new Error('EXPA token is expired or invalid. Please update your token.');
+  }
+  if(response.status === 429){
+    throw new Error('Rate limit exceeded. Please wait and try again.');
+  }
+  if(!response.ok){
+    throw new Error(`EXPA API error: ${response.status}`);
+  }
+  
+  const data = await response.json();
+  if(data.errors){
+    throw new Error(`GraphQL error: ${data.errors[0].message}`);
+  }
+  return data.data;
+}
+
+async function fetchEPData(epId){
+  if(!epId){
+    throw new Error('EP ID is required.');
+  }
+
+  // Step 1: Fetch person data
+  const personQuery = `{
+    getPerson(id: ${epId}) {
+      full_name
+      email
+      managers {
+        full_name
+        email
+      }
+    }
+  }`;
+  const personData = await fetchFromExpa(personQuery);
+  const person = personData.getPerson;
+  if(!person){
+    throw new Error('EP not found in EXPA.');
+  }
+
+  // Step 2: Fetch applications using personApplications endpoint
+  const appsQuery = `{
+    personApplications(id: ${epId}, per_page: 50) {
+      data {
+        id
+        status
+        an_signed_at
+        opportunity {
+          id
+          title
+          description
+          programme { short_name_display }
+        }
+        slot {
+          start_date
+          end_date
+        }
+      }
+    }
+  }`;
+  const appsData = await fetchFromExpa(appsQuery);
+  const applications = appsData.personApplications?.data || [];
+
+  if(applications.length === 0){
+    throw new Error('No applications found for this EP.');
+  }
+
+  // Prioritize accepted application, otherwise use first
+  const application = applications.find(app => app.status === 'accepted') ||
+                      applications.find(app => app.status === 'approved') ||
+                      applications.find(app => app.status === 'realized') ||
+                      applications[0];
+  const opportunity = application.opportunity;
+
+  // Step 3: Fetch detailed opportunity data
+  const oppQuery = `{
+    opportunity(id: ${opportunity.id}) {
+      id
+      title
+      description
+      specifics_info {
+        salary
+        salary_currency { name }
+      }
+      logistics_info {
+        accommodation_provided
+        accommodation_covered
+        accommodation_additional_info
+        food_provided
+        food_covered
+        transportation_provided
+        transportation_covered
+        transportation_additional_info
+      }
+    }
+  }`;
+  const oppData = await fetchFromExpa(oppQuery);
+  const oppDetails = oppData.opportunity;
+
+  // Step 4: Resolve product and calculate fee
+  const programmeCode = opportunity.programme?.short_name_display || '';
+  const product = mapProgrammeCode(programmeCode);
+  const startDate = application.slot?.start_date;
+  const endDate = application.slot?.end_date;
+  console.log('Fee calculation - product:', product, 'startDate:', startDate, 'endDate:', endDate);
+  const fee = calculateFee(product, startDate, endDate);
+  console.log('Calculated fee:', fee);
+
+  // Step 5: Format logistics
+  const salary = formatSalary(oppDetails.specifics_info);
+  const accommodation = formatLogistic('accommodation', oppDetails.logistics_info);
+  const transportation = formatLogistic('transportation', oppDetails.logistics_info);
+  const benefits = formatBenefits(oppDetails.logistics_info, transportation);
+
+  // Step 6: Format acceptance date/time
+  const acceptanceDate = application.an_signed_at;
+  const randomTime = generateRandomTime();
+  const emailDateTime = formatDateTimeForInput(acceptanceDate, randomTime);
+
+  // Get manager info
+  const manager = person.managers && person.managers.length > 0 ? person.managers[0] : null;
+  const managerName = manager ? manager.full_name : '';
+  const managerEmail = manager ? manager.email : '';
+
+  return {
+    epId: epId,
+    fullName: person.full_name,
+    email: person.email,
+    managerName: managerName,
+    managerEmail: managerEmail,
+    opportunityId: opportunity.id,
+    opportunityTitle: opportunity.title,
+    opportunityDescription: opportunity.description,
+    product: product,
+    fee: fee,
+    salary: salary,
+    accommodation: accommodation,
+    benefits: benefits,
+    emailDateTime: emailDateTime
+  };
 }
 
 function buildProgramPage(data){
@@ -725,7 +1039,7 @@ function buildProgramPage(data){
   const managerEmail = data.programManagerEmail || 'manager@example.com';
   const managerPhone = data.programManagerPhone || '+00 00000000';
 
-  const body = `
+  const page1Body = `
   <div class="body-text">
     <p>Dear <strong class="name-blue">${escapeHtml(epName)}</strong>,</p>
     <p>Congratulations on taking this step toward an international experience! We are excited to support you throughout your exchange journey.</p>
@@ -755,10 +1069,14 @@ function buildProgramPage(data){
       <li><strong>Travel Details:</strong> Share your travel date and arrival information with your Host Entity at least <strong>one week before departure</strong>.</li>
       <li><strong>Pickup &amp; Directions:</strong> Your Host Entity will inform you whether pickup will be arranged by the Host LC or provide the accommodation address and instructions on how to get there.</li>
     </ul>
+  </div>`;
 
+  const page2Body = `
+  <div class="body-text">
     <p class="heading-blue">5. AIESEC Exchange Standards</p>
     <p>The <strong>18 Exchange Standards</strong> are global guidelines defined by AIESEC International.</p>
     <p>All AIESEC entities have committed to deliver these standards to ensure that every exchange experience meets the same level of quality, care, and professionalism, both from the hosting and sending sides.</p>
+    <img src="https://lh3.googleusercontent.com/d/1zZWP1J-X9J_yuK0cNTY43b3B32vOGkUQ" alt="AIESEC Exchange Standards" style="max-width:100%;height:auto;margin:12px 0;display:block;" />
     ${optionalLink('Please review the standards here', data.programStandardsLink) || '<p>Please review the standards shared by your AIESEC contact.</p>'}
 
     <p class="heading-blue">6. Communication &amp; Support</p>
@@ -776,7 +1094,9 @@ function buildProgramPage(data){
     <p>${escapeHtml(managerPhone)}</p>
   </div>`;
 
-  return `<div class="page">${printHeaderHtml(title,data)}${metaBlockHtml(data.toEmail, data.sendDateFormatted, title, data)}${body}${replyBlockHtml(data)}${footerHtml(1,1)}</div>`;
+  const page1 = `<div class="page">${printHeaderHtml(title,data)}${metaBlockHtml(data.toEmail, data.sendDateFormatted, title, data)}${page1Body}${footerHtml(1,2)}</div>`;
+  const page2 = `<div class="page">${printHeaderHtml(title,data)}${page2Body}${replyBlockHtml(data)}${footerHtml(2,2)}</div>`;
+  return page1 + page2;
 }
 
 function buildVisaRequiredPages(data){
@@ -891,7 +1211,9 @@ Should you have any questions or need further details, feel free to reach out.</
 
 function buildGoalPage(data){
   const title = `Goal setting before realization- ${escapeHtml(data.senderName)}`;
-  const msgCount = data.includeReply ? '2 messages' : '1 message';
+  let msgCount = '1 message';
+  if(data.includeReply && data.includeReply2) msgCount = '3 messages';
+  else if(data.includeReply) msgCount = '2 messages';
   const body = `
   <div class="body-text">
     <p>Dear exchange participant,</p>
@@ -963,7 +1285,12 @@ function currentData(toEmailOverride, epNameOverride){
     replyName: els.replyName.value.trim(),
     replyEmail: els.replyEmail.value.trim(),
     replyDateFormatted: formatSendDate(els.replyDate.value),
-    replyText: els.replyText.value
+    replyText: els.replyText.value,
+    includeReply2: els.includeReply2.checked,
+    reply2Name: els.reply2Name.value.trim(),
+    reply2Email: els.reply2Email.value.trim(),
+    reply2DateFormatted: formatSendDate(els.reply2Date.value),
+    reply2Text: els.reply2Text.value
   };
 }
 
@@ -1029,6 +1356,16 @@ els.tplProgram.addEventListener('click', () => setTemplate('program'));
 
 els.includeReply.addEventListener('change', () => {
   els.replyFields.style.display = els.includeReply.checked ? 'block' : 'none';
+  // Hide nested reply if main reply is unchecked
+  if(!els.includeReply.checked){
+    els.includeReply2.checked = false;
+    els.replyFields2.style.display = 'none';
+  }
+  render();
+});
+
+els.includeReply2.addEventListener('change', () => {
+  els.replyFields2.style.display = els.includeReply2.checked ? 'block' : 'none';
   render();
 });
 
@@ -1050,8 +1387,73 @@ els.bulkEmails.addEventListener('input', () => {
  els.programContractFees, els.programAeppLink, els.programStandardsLink,
  els.programManagerName, els.programManagerPosition, els.programManagerEmail, els.programManagerPhone,
  els.replyName, els.replyEmail, els.replyDate, els.replyText,
+ els.reply2Name, els.reply2Email, els.reply2Date, els.reply2Text,
  els.d2Subject, els.d2DateTime, els.d2Link
 ].forEach(el => el.addEventListener('input', render));
+
+// Auto-fetch EP data when EP ID is entered
+async function autoFetchEPData(){
+  const epId = els.epIdFetch.value.trim();
+
+  console.log('Fetch button clicked, EP ID:', epId);
+
+  if(!epId){
+    els.statusMsg.textContent = '❌ Please enter an EP ID first';
+    setTimeout(() => { els.statusMsg.textContent = ''; }, 3000);
+    return;
+  }
+
+  // Validate EP ID is a number
+  if(isNaN(epId)){
+    els.statusMsg.textContent = '❌ EP ID must be a number';
+    setTimeout(() => { els.statusMsg.textContent = ''; }, 3000);
+    return;
+  }
+
+  try{
+    els.statusMsg.textContent = 'Fetching EP data from EXPA...';
+    console.log('Calling fetchEPData with:', epId);
+    const data = await fetchEPData(epId);
+    console.log('Fetched data:', data);
+
+    // Populate fields with fetched data
+    els.epName.value = data.fullName;
+    els.toEmail.value = data.email;
+    els.epId.value = epId;
+    els.epId2.value = epId;
+
+    // Update email date/time with acceptance date
+    if(data.emailDateTime){
+      els.sendDate.value = data.emailDateTime;
+    }
+
+    // Only populate program-specific fields if program template is active
+    if(activeTemplate === 'program'){
+      els.programManagerName.value = data.managerName;
+      els.programManagerEmail.value = data.managerEmail;
+      els.programContractFees.value = data.fee;
+      els.programJobDescription.value = data.opportunityDescription || '';
+      els.programSalary.value = data.salary;
+      els.programAccommodation.value = data.accommodation;
+      els.programBenefits.value = data.benefits;
+    }
+
+    els.statusMsg.textContent = '✅ EP data fetched successfully!';
+    setTimeout(() => { els.statusMsg.textContent = ''; }, 3000);
+    render();
+  } catch(err){
+    console.error('Fetch error:', err);
+    els.statusMsg.textContent = `❌ ${err.message}`;
+    setTimeout(() => { els.statusMsg.textContent = ''; }, 5000);
+  }
+}
+
+// Trigger fetch on button click
+if(els.fetchBtn){
+  els.fetchBtn.addEventListener('click', autoFetchEPData);
+} else {
+  console.error('Fetch button not found');
+}
 
 function isValidEmail(email){
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim());
