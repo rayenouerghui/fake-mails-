@@ -1696,7 +1696,10 @@ async function autoFetchEPData(){
       els.sendDate.value = data.emailDateTime;
     }
 
-    // Only populate program-specific fields if program template is active
+    // Always auto-fill replies when fetch is successful (regardless of template)
+    autoFillProgramReplies();
+
+    // Populate program-specific fields if program template is active
     if(activeTemplate === 'program'){
       els.programManagerName.value = data.managerName;
       els.programManagerEmail.value = data.managerEmail;
@@ -1705,8 +1708,6 @@ async function autoFetchEPData(){
       els.programSalary.value = data.salary;
       els.programAccommodation.value = data.accommodation;
       els.programBenefits.value = data.benefits;
-      // Auto-fill replies with the newly fetched data
-      autoFillProgramReplies();
     }
 
     els.statusMsg.textContent = '✅ EP data fetched successfully!';
