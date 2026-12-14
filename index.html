@@ -1922,13 +1922,15 @@ els.downloadBtn.addEventListener('click', async () => {
   const entries = bulkMode ? parseBulkEntries() : [];
   if(bulkMode && entries.length === 0) return;
 
+  const holder = document.createElement('div');
+  holder.style.position = 'fixed';
+  holder.style.left = '-9999px';
+  holder.style.width = '794px';
+  document.body.appendChild(holder);
+
   const wrap = document.createElement('div');
   wrap.className = 'page-wrap exporting';
-  wrap.style.position = 'absolute';
-  wrap.style.left = '0';
-  wrap.style.top = '0';
-  wrap.style.zIndex = '9999';
-  document.body.appendChild(wrap);
+  holder.appendChild(wrap);
   els.downloadBtn.disabled = true;
 
   function sanitizeFileName(str){
@@ -1998,7 +2000,7 @@ els.downloadBtn.addEventListener('click', async () => {
       document.body.removeChild(link);
       URL.revokeObjectURL(link.href);
 
-      document.body.removeChild(wrap);
+      document.body.removeChild(holder);
       els.downloadBtn.disabled = false;
       els.statusMsg.textContent = `✅ ZIP downloaded (${total} PDFs). Extract the folder to see each person's invitation.`;
       setTimeout(() => { els.statusMsg.textContent = ''; }, 7000);
@@ -2016,13 +2018,13 @@ els.downloadBtn.addEventListener('click', async () => {
       document.body.removeChild(link);
       URL.revokeObjectURL(link.href);
 
-      document.body.removeChild(wrap);
+      document.body.removeChild(holder);
       els.downloadBtn.disabled = false;
       els.statusMsg.textContent = 'PDF downloaded ✓';
       setTimeout(() => { els.statusMsg.textContent = ''; }, 3000);
     }
   } catch(err) {
-    document.body.removeChild(wrap);
+    document.body.removeChild(holder);
     els.downloadBtn.disabled = false;
     els.statusMsg.textContent = 'Something went wrong generating the files.';
     console.error(err);
