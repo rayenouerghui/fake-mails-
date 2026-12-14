@@ -365,6 +365,7 @@
         <button type="button" class="tpl-btn" id="tplDebriefV2">✨ Debrief Invitation V2 (Simple &amp; Clear)</button>
         <button type="button" class="tpl-btn" id="tplGoal">🎯 Goal Setting Before Realization</button>
         <button type="button" class="tpl-btn" id="tplProgram">🌍 AIESEC Experience – Program Information &amp; Expectations</button>
+        <button type="button" class="tpl-btn" id="tplAPD">🎉 APD (Approved) Stage</button>
       </div>
     </div>
 
@@ -518,6 +519,38 @@ brent.gonzales@aiesec.de</textarea>
       </div>
     </div>
 
+    <!-- APD fields -->
+    <div id="apdFields" style="display:none;">
+      <div class="field">
+        <label for="apdStartDate">Opportunity Start Date</label>
+        <input type="date" id="apdStartDate" placeholder="e.g. 2026-06-01">
+      </div>
+      <div class="field">
+        <label for="apdEndDate">Opportunity End Date</label>
+        <input type="date" id="apdEndDate" placeholder="e.g. 2026-08-01">
+      </div>
+      <div class="field">
+        <label for="apdDuration">Total Duration</label>
+        <input type="text" id="apdDuration" placeholder="e.g. 8 weeks">
+      </div>
+      <div class="field">
+        <label for="apdManagerName">Manager Full Name</label>
+        <input type="text" id="apdManagerName" placeholder="e.g. Rayen Ouerghui">
+      </div>
+      <div class="field">
+        <label for="apdManagerPosition">Manager Position</label>
+        <input type="text" id="apdManagerPosition" placeholder="e.g. OGX Manager">
+      </div>
+      <div class="field">
+        <label for="apdManagerEmail">Manager Email</label>
+        <input type="email" id="apdManagerEmail" placeholder="e.g. rayenouerghui@aiesec.net">
+      </div>
+      <div class="field">
+        <label for="apdManagerPhone">Manager Phone Number</label>
+        <input type="text" id="apdManagerPhone" placeholder="e.g. +216 99 123 456">
+      </div>
+    </div>
+
     <!-- Reply block (shown after template is selected) -->
     <div id="replySection" class="conditional-block" style="display:none;">
       <div class="field" style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
@@ -628,6 +661,7 @@ const els = {
   tplDebriefV2: document.getElementById('tplDebriefV2'),
   tplGoal: document.getElementById('tplGoal'),
   tplProgram: document.getElementById('tplProgram'),
+  tplAPD: document.getElementById('tplAPD'),
   commonFields: document.getElementById('commonFields'),
   visaFields: document.getElementById('visaFields'),
   noVisaFields: document.getElementById('noVisaFields'),
@@ -635,6 +669,7 @@ const els = {
   debriefV2Fields: document.getElementById('debriefV2Fields'),
   goalFields: document.getElementById('goalFields'),
   programFields: document.getElementById('programFields'),
+  apdFields: document.getElementById('apdFields'),
   goalFormLink: document.getElementById('goalFormLink'),
   programJobDescription: document.getElementById('programJobDescription'),
   programSalary: document.getElementById('programSalary'),
@@ -647,6 +682,13 @@ const els = {
   programManagerPosition: document.getElementById('programManagerPosition'),
   programManagerEmail: document.getElementById('programManagerEmail'),
   programManagerPhone: document.getElementById('programManagerPhone'),
+  apdStartDate: document.getElementById('apdStartDate'),
+  apdEndDate: document.getElementById('apdEndDate'),
+  apdDuration: document.getElementById('apdDuration'),
+  apdManagerName: document.getElementById('apdManagerName'),
+  apdManagerPosition: document.getElementById('apdManagerPosition'),
+  apdManagerEmail: document.getElementById('apdManagerEmail'),
+  apdManagerPhone: document.getElementById('apdManagerPhone'),
   replySection: document.getElementById('replySection'),
   includeReply: document.getElementById('includeReply'),
   replyFields: document.getElementById('replyFields'),
@@ -1486,6 +1528,46 @@ function buildGoalPage(data){
   return `<div class="page">${printHeaderHtml(title, data)}${metaTop}${body}${replyBlockHtml(data)}${footerHtml(1,1)}</div>`;
 }
 
+function buildAPDPage(data){
+  const title = 'APD (Approved) Stage';
+  const healthInsuranceLink = 'https://drive.google.com/file/d/1Bbz_ijvOnyPzGJWWWvNj4kReyhelNzab/view';
+  const body = `
+  <div class="body-text">
+    <p>Dear <strong class="name-blue">${escapeHtml(data.epName)}</strong>,</p>
+    <p>I hope this email finds you well.</p>
+    <p>Congratulations on reaching the <strong>APD (Approved) stage</strong>! 🎉 You are now officially one step closer to starting your AIESEC experience abroad.</p>
+    <p>Here are the details of your opportunity:</p>
+    <p>
+      - <strong>Start Date:</strong> ${escapeHtml(data.apdStartDate || 'TBD')}<br>
+      - <strong>End Date:</strong> ${escapeHtml(data.apdEndDate || 'TBD')}<br>
+      - <strong>Total Duration:</strong> ${escapeHtml(data.apdDuration || 'TBD')}
+    </p>
+    <p>To ensure everything goes smoothly, please carefully read and follow these next steps:</p>
+    <p><strong>1. Visa Process</strong></p>
+    <p>- If a visa is required for your destination country, please start preparing your application as soon as possible.</p>
+    <p>- Make sure your passport is valid for at least 6 months beyond your flight date.</p>
+    <p><strong>2. Health Insurance – Mandatory</strong></p>
+    <p>Having valid health insurance covering the <strong>entire duration of your experience is mandatory</strong>. You are responsible for ensuring that your insurance meets the requirements of your destination country and covers your stay.</p>
+    <p>Please refer to the following booklet for more information regarding health insurance:</p>
+    <p><a class="meet-link" href="${escapeHtml(healthInsuranceLink)}">Health Insurance Booklet</a></p>
+    <p><strong>3. Flight Ticket</strong></p>
+    <p>- Book your flight ticket before the project start date and share your travel details with us.</p>
+    <p>- Avoid booking too close to your realization date to prevent any last-minute issues.</p>
+    <p><strong>4. Outgoing Preparation Seminar (OPS)</strong></p>
+    <p>You will soon attend your <strong>Outgoing Preparation Seminar (OPS)</strong>, where we will explain everything related to your trip, including logistics, cultural preparation, safety, and more.</p>
+    <p>Attendance is mandatory, as it will help you have a smoother and more impactful experience.</p>
+    <p><strong>5. Communication</strong></p>
+    <p>If you face any problems or have any questions at any stage (visa, insurance, flight ticket, or any other matter), please do not hesitate to reach out to us. We are here to support you every step of the way!</p>
+    <p>We are very proud of the progress you have made so far, and we cannot wait to see you embark on your global journey.</p>
+    <p style="margin-bottom:2px;">Best regards,</p>
+    <p style="margin-bottom:2px;"><strong>${escapeHtml(data.apdManagerName || data.senderFullName)}</strong></p>
+    <p style="margin-bottom:2px;">${escapeHtml(data.apdManagerPosition || 'Manager')}</p>
+    <p style="margin-bottom:2px;">${escapeHtml(data.apdManagerEmail || data.senderEmail)}</p>
+    <p>${escapeHtml(data.apdManagerPhone || '+216 99 123 456')}</p>
+  </div>`;
+  return `<div class="page">${printHeaderHtml(title, data)}${metaBlockHtml(data.toEmail, data.sendDateFormatted, title, data)}${body}${replyBlockHtml(data)}${footerHtml(1,1)}</div>`;
+}
+
 function currentData(toEmailOverride, epNameOverride){
   return {
     senderFullName: els.senderFullName.value.trim() || 'Rayen Ouerghui',
@@ -1516,6 +1598,13 @@ function currentData(toEmailOverride, epNameOverride){
     programManagerPosition: els.programManagerPosition.value.trim(),
     programManagerEmail: els.programManagerEmail.value.trim(),
     programManagerPhone: els.programManagerPhone.value.trim(),
+    apdStartDate: els.apdStartDate.value.trim(),
+    apdEndDate: els.apdEndDate.value.trim(),
+    apdDuration: els.apdDuration.value.trim(),
+    apdManagerName: els.apdManagerName.value.trim(),
+    apdManagerPosition: els.apdManagerPosition.value.trim(),
+    apdManagerEmail: els.apdManagerEmail.value.trim(),
+    apdManagerPhone: els.apdManagerPhone.value.trim(),
     includeReply: els.includeReply.checked,
     replyName: els.replyName.value.trim(),
     replyEmail: els.replyEmail.value.trim(),
@@ -1531,7 +1620,7 @@ function currentData(toEmailOverride, epNameOverride){
 
 function setTemplate(tpl){
   activeTemplate = tpl;
-  [els.tplVisa, els.tplNoVisa, els.tplDebrief, els.tplDebriefV2, els.tplGoal, els.tplProgram].forEach(b => b.classList.remove('active'));
+  [els.tplVisa, els.tplNoVisa, els.tplDebrief, els.tplDebriefV2, els.tplGoal, els.tplProgram, els.tplAPD].forEach(b => b.classList.remove('active'));
   els.commonFields.style.display = 'block';
   els.visaFields.style.display = 'none';
   els.noVisaFields.style.display = 'none';
@@ -1539,6 +1628,7 @@ function setTemplate(tpl){
   els.debriefV2Fields.style.display = 'none';
   els.goalFields.style.display = 'none';
   els.programFields.style.display = 'none';
+  els.apdFields.style.display = 'none';
   els.replySection.style.display = 'block';
 
   if(tpl === 'visa'){ els.tplVisa.classList.add('active'); els.visaFields.style.display = 'block'; }
@@ -1549,6 +1639,10 @@ function setTemplate(tpl){
   else if(tpl === 'program'){ 
     els.tplProgram.classList.add('active'); 
     els.programFields.style.display = 'block'; 
+  }
+  else if(tpl === 'apd'){ 
+    els.tplAPD.classList.add('active'); 
+    els.apdFields.style.display = 'block'; 
   }
   els.bulkSection.style.display = 'block';
   updateBulkCount();
@@ -1570,6 +1664,7 @@ function render(){
   else if(activeTemplate === 'debriefv2') els.previewRoot.innerHTML = buildDebriefV2Page(data);
   else if(activeTemplate === 'goal') els.previewRoot.innerHTML = buildGoalPage(data);
   else if(activeTemplate === 'program') els.previewRoot.innerHTML = buildProgramPage(data);
+  else if(activeTemplate === 'apd') els.previewRoot.innerHTML = buildAPDPage(data);
   paginatePreview();
   const bulkMode = els.bulkEnabled.checked;
   const entries = bulkMode ? parseBulkEntries() : [];
@@ -1592,6 +1687,7 @@ els.tplDebrief.addEventListener('click', () => setTemplate('debrief'));
 els.tplDebriefV2.addEventListener('click', () => setTemplate('debriefv2'));
 els.tplGoal.addEventListener('click', () => setTemplate('goal'));
 els.tplProgram.addEventListener('click', () => setTemplate('program'));
+els.tplAPD.addEventListener('click', () => setTemplate('apd'));
 
 els.includeReply.addEventListener('change', () => {
   els.replyFields.style.display = els.includeReply.checked ? 'block' : 'none';
@@ -1654,6 +1750,8 @@ els.bulkEmails.addEventListener('input', () => {
  els.programJobDescription, els.programSalary, els.programAccommodation, els.programBenefits,
  els.programContractFees, els.programAeppLink, els.programStandardsLink,
  els.programManagerName, els.programManagerPosition, els.programManagerEmail, els.programManagerPhone,
+ els.apdStartDate, els.apdEndDate, els.apdDuration,
+ els.apdManagerName, els.apdManagerPosition, els.apdManagerEmail, els.apdManagerPhone,
  els.replyName, els.replyEmail, els.replyText,
  els.reply2Name, els.reply2Email, els.reply2Text,
  els.d2Subject, els.d2DateTime, els.d2Link
@@ -1768,6 +1866,7 @@ function buildTemplatePagesForData(tpl, data){
   if(tpl === 'debriefv2') return buildDebriefV2Page(data);
   if(tpl === 'goal') return buildGoalPage(data);
   if(tpl === 'program') return buildProgramPage(data);
+  if(tpl === 'apd') return buildAPDPage(data);
   return '';
 }
 
