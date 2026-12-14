@@ -367,6 +367,7 @@
         <button type="button" class="tpl-btn" id="tplProgram">🌍 AIESEC Experience – Program Information &amp; Expectations</button>
         <button type="button" class="tpl-btn" id="tplAPD">🎉 APD (Approved) Stage</button>
         <button type="button" class="tpl-btn" id="tplOPS">🎓 Outgoing Preparation Seminar (OPS)</button>
+        <button type="button" class="tpl-btn" id="tplOPSAttendance">✅ OPS Attendance Confirmation</button>
       </div>
     </div>
 
@@ -568,6 +569,27 @@ ghassentabarki@gmail.com</textarea>
       </div>
     </div>
 
+    <!-- OPS Attendance fields -->
+    <div id="opsAttendanceFields" style="display:none;">
+      <div class="field">
+        <label for="opsAttDate">OPS Session Date</label>
+        <input type="text" id="opsAttDate" value="" placeholder="e.g. 22/10/2026">
+      </div>
+      <div class="field">
+        <label for="opsAttLocation">OPS Session Location/Platform</label>
+        <input type="text" id="opsAttLocation" value="" placeholder="e.g. Google Meet / AIESEC BARDO Office">
+      </div>
+      <div class="field">
+        <label for="opsAttPresentationLink">OPS Presentation Link</label>
+        <input type="text" id="opsAttPresentationLink" value="" placeholder="https://docs.google.com/...">
+      </div>
+      <div class="field">
+        <label for="opsAttImage">Group Photo (from your PC)</label>
+        <input type="file" id="opsAttImage" accept="image/*" style="width:100%;padding:9px 10px;font-size:13.5px;border:1px solid #dadce0;border-radius:6px;">
+        <div class="hint">Upload the group photo with the OPS presentation slide visible in the background</div>
+      </div>
+    </div>
+
     <!-- Reply block (shown after template is selected) -->
     <div id="replySection" class="conditional-block" style="display:none;">
       <div class="field" style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
@@ -680,6 +702,7 @@ const els = {
   tplProgram: document.getElementById('tplProgram'),
   tplAPD: document.getElementById('tplAPD'),
   tplOPS: document.getElementById('tplOPS'),
+  tplOPSAttendance: document.getElementById('tplOPSAttendance'),
   commonFields: document.getElementById('commonFields'),
   visaFields: document.getElementById('visaFields'),
   noVisaFields: document.getElementById('noVisaFields'),
@@ -689,6 +712,11 @@ const els = {
   programFields: document.getElementById('programFields'),
   apdFields: document.getElementById('apdFields'),
   opsFields: document.getElementById('opsFields'),
+  opsAttendanceFields: document.getElementById('opsAttendanceFields'),
+  opsAttDate: document.getElementById('opsAttDate'),
+  opsAttLocation: document.getElementById('opsAttLocation'),
+  opsAttPresentationLink: document.getElementById('opsAttPresentationLink'),
+  opsAttImage: document.getElementById('opsAttImage'),
   goalFormLink: document.getElementById('goalFormLink'),
   programJobDescription: document.getElementById('programJobDescription'),
   programSalary: document.getElementById('programSalary'),
@@ -1648,6 +1676,40 @@ function buildOPSPage(data){
   return `<div class="page">${printHeaderHtml(title,data)}${metaBlockHtml(data.toEmail, data.sendDateFormatted, title, data)}${body}${replyBlockHtml(data)}${footerHtml(1,1)}</div>`;
 }
 
+function buildOPSAttendancePage(data){
+  const title = 'Confirmation of Your OPS Session Attendance';
+  const senderName = data.senderFullName || 'Your Name';
+  const senderPosition = data.senderName || 'AIESEC in (City)';
+  const senderEmail = data.senderEmail || 'your.email@aiesec.net';
+  const senderPhone = '+216 99 123 456';
+  
+  // Handle uploaded image
+  let imageHtml = '';
+  if(data.opsAttImageDataUrl){
+    imageHtml = `<p style="margin-top:16px;"><img src="${data.opsAttImageDataUrl}" alt="Group Photo" style="max-width:100%;height:auto;border-radius:8px;" /></p>`;
+  }
+  
+  const body = `
+  <div class="body-text">
+    <p>Hi <strong class="name-blue">${escapeHtml(data.epName)}</strong>,</p>
+    <p>I hope you're doing well! 😊</p>
+    <p>This email is to confirm that you attended the <strong>OPS (Outgoing Preparation Seminar)</strong> session held on <strong>${escapeHtml(data.opsAttDate || '[insert date]')}</strong> at <strong>${escapeHtml(data.opsAttLocation || '[insert location/platform]')}</strong>.</p>
+    <p>We're happy you joined and got prepared for your experience ahead! 🙌</p>
+    <p>As a reminder, here's the presentation we used containing all IPS minimums:</p>
+    ${optionalLink('OPS Presentation', data.opsAttPresentationLink) || '<p><strong>OPS Presentation:</strong> [Insert OPS presentation link]</p>'}
+    <p>You will find attached:</p>
+    <p>📸 The <strong>group photo</strong> (with the first slide of the OPS presentation visible in the background).</p>
+    ${imageHtml}
+    <p>Kindly reply to this email confirming your attendance and understanding of the session.</p>
+    <p style="margin-bottom:2px;">Best regards,</p>
+    <p style="margin-bottom:2px;"><strong class="name-blue">${escapeHtml(senderName)}</strong></p>
+    <p style="margin-bottom:2px;">${escapeHtml(senderPosition)}</p>
+    <p style="margin-bottom:2px;">${escapeHtml(senderEmail)}</p>
+    <p>${escapeHtml(senderPhone)}</p>
+  </div>`;
+  return `<div class="page">${printHeaderHtml(title,data)}${metaBlockHtml(data.toEmail, data.sendDateFormatted, title, data)}${body}${replyBlockHtml(data)}${footerHtml(1,1)}</div>`;
+}
+
 function currentData(toEmailOverride, epNameOverride){
   return {
     senderFullName: els.senderFullName.value.trim() || 'Rayen Ouerghui',
@@ -1688,6 +1750,10 @@ function currentData(toEmailOverride, epNameOverride){
     opsDate: els.opsDate.value.trim(),
     opsTime: els.opsTime.value.trim(),
     opsLocation: els.opsLocation.value.trim(),
+    opsAttDate: els.opsAttDate.value.trim(),
+    opsAttLocation: els.opsAttLocation.value.trim(),
+    opsAttPresentationLink: els.opsAttPresentationLink.value.trim(),
+    opsAttImageDataUrl: window.opsAttImageDataUrl || null,
     includeReply: els.includeReply.checked,
     replyName: els.replyName.value.trim(),
     replyEmail: els.replyEmail.value.trim(),
@@ -1703,7 +1769,7 @@ function currentData(toEmailOverride, epNameOverride){
 
 function setTemplate(tpl){
   activeTemplate = tpl;
-  [els.tplVisa, els.tplNoVisa, els.tplDebrief, els.tplDebriefV2, els.tplGoal, els.tplProgram, els.tplAPD, els.tplOPS].forEach(b => b.classList.remove('active'));
+  [els.tplVisa, els.tplNoVisa, els.tplDebrief, els.tplDebriefV2, els.tplGoal, els.tplProgram, els.tplAPD, els.tplOPS, els.tplOPSAttendance].forEach(b => b.classList.remove('active'));
   els.commonFields.style.display = 'block';
   els.visaFields.style.display = 'none';
   els.noVisaFields.style.display = 'none';
@@ -1713,6 +1779,7 @@ function setTemplate(tpl){
   els.programFields.style.display = 'none';
   els.apdFields.style.display = 'none';
   els.opsFields.style.display = 'none';
+  els.opsAttendanceFields.style.display = 'none';
   els.replySection.style.display = 'block';
 
   if(tpl === 'visa'){ els.tplVisa.classList.add('active'); els.visaFields.style.display = 'block'; }
@@ -1731,6 +1798,10 @@ function setTemplate(tpl){
   else if(tpl === 'ops'){ 
     els.tplOPS.classList.add('active'); 
     els.opsFields.style.display = 'block'; 
+  }
+  else if(tpl === 'opsattendance'){ 
+    els.tplOPSAttendance.classList.add('active'); 
+    els.opsAttendanceFields.style.display = 'block'; 
   }
   els.bulkSection.style.display = 'block';
   updateBulkCount();
@@ -1754,6 +1825,7 @@ function render(){
   else if(activeTemplate === 'program') els.previewRoot.innerHTML = buildProgramPage(data);
   else if(activeTemplate === 'apd') els.previewRoot.innerHTML = buildAPDPage(data);
   else if(activeTemplate === 'ops') els.previewRoot.innerHTML = buildOPSPage(data);
+  else if(activeTemplate === 'opsattendance') els.previewRoot.innerHTML = buildOPSAttendancePage(data);
   paginatePreview();
   const bulkMode = els.bulkEnabled.checked;
   const entries = bulkMode ? parseBulkEntries() : [];
@@ -1778,6 +1850,7 @@ els.tplGoal.addEventListener('click', () => setTemplate('goal'));
 els.tplProgram.addEventListener('click', () => setTemplate('program'));
 els.tplAPD.addEventListener('click', () => setTemplate('apd'));
 els.tplOPS.addEventListener('click', () => setTemplate('ops'));
+els.tplOPSAttendance.addEventListener('click', () => setTemplate('opsattendance'));
 
 els.includeReply.addEventListener('change', () => {
   els.replyFields.style.display = els.includeReply.checked ? 'block' : 'none';
@@ -1845,8 +1918,25 @@ els.bulkEmails.addEventListener('input', () => {
  els.replyName, els.replyEmail, els.replyText,
  els.reply2Name, els.reply2Email, els.reply2Text,
  els.d2Subject, els.d2DateTime, els.d2Link,
- els.opsDate, els.opsTime, els.opsLocation
+ els.opsDate, els.opsTime, els.opsLocation,
+ els.opsAttDate, els.opsAttLocation, els.opsAttPresentationLink
 ].forEach(el => el.addEventListener('input', render));
+
+// Handle image upload for OPS Attendance
+els.opsAttImage.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(file){
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      window.opsAttImageDataUrl = event.target.result;
+      render();
+    };
+    reader.readAsDataURL(file);
+  } else {
+    window.opsAttImageDataUrl = null;
+    render();
+  }
+});
 
 // Auto-fetch EP data when EP ID is entered
 async function autoFetchEPData(){
@@ -1988,6 +2078,7 @@ function buildTemplatePagesForData(tpl, data){
   if(tpl === 'program') return buildProgramPage(data);
   if(tpl === 'apd') return buildAPDPage(data);
   if(tpl === 'ops') return buildOPSPage(data);
+  if(tpl === 'opsattendance') return buildOPSAttendancePage(data);
   return '';
 }
 
@@ -2026,6 +2117,7 @@ els.downloadBtn.addEventListener('click', async () => {
       case 'program': return 'Program_Information_Expectations';
       case 'apd': return 'APD_Approved_Stage';
       case 'ops': return 'OPS_Invitation';
+      case 'opsattendance': return 'OPS_Attendance_Confirmation';
       default: return 'Email';
     }
   }
